@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AURA" />
+  <title>AURA — Luxury AI &amp; Live App Studio</title>
+
+  <!-- Dynamic Favicon, Manifest & Apple Touch Icon injected via JS on load -->
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            alabaster: '#FFFFFF',
+            ivory: '#FAF8F5',
+            champagne: '#D4AF37',
+            goldLight: '#F3E5AB',
+            goldDark: '#AA820A',
+            charcoal: '#1A1A1A',
+            slateMuted: '#6B7280',
+          },
+          boxShadow: {
+            'gold-sm': '0 2px 12px -2px rgba(212, 175, 55, 0.14)',
+            'gold-md': '0 8px 28px -4px rgba(212, 175, 55, 0.22)',
+            'gold-lg': '0 18px 46px -8px rgba(212, 175, 55, 0.30)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Marked.js & DOMPurify CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+
+  <!-- KaTeX CDN for LaTeX Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Highlight.js CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #FAF8F5;
+      --gold-primary: #D4AF37;
+      --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 50%, #AA820A 100%);
+      --gold-text-gradient: linear-gradient(135deg, #9E780B 0%, #D4AF37 48%, #7C5C00 100%);
+      --gold-border: rgba(212, 175, 55, 0.25);
+      --text-primary: #1A1A1A;
+      --text-secondary: #6B7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Metallic Gold Utilities */
+    .bg-gold-metallic {
+      background: linear-gradient(135deg, #D4AF37 0%, #E7CB73 50%, #AA820A 100%);
+    }
+    .bg-gold-metallic:hover {
+      background: linear-gradient(135deg, #C49E29 0%, #DEC060 50%, #926E05 100%);
+    }
+
+    .bg-gold-soft {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, rgba(243, 229, 171, 0.25) 50%, rgba(170, 130, 10, 0.12) 100%);
+    }
+
+    .text-gold-gradient {
+      background: var(--gold-text-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .border-gold-hairline {
+      border-color: rgba(212, 175, 55, 0.25);
+    }
+
+    .border-gold-strong {
+      border-color: rgba(212, 175, 55, 0.65);
+    }
+
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.26);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.5);
+    }
+
+    /* Sparkle / Flame Animations */
+    @keyframes auraShimmer {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 2px rgba(212, 175, 55, 0.35));
+      }
+      50% {
+        transform: scale(1.12) rotate(6deg);
+        filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.78));
+      }
+    }
+
+    @keyframes auraSpinRotate {
+      0% {
+        transform: rotate(0deg) scale(0.95);
+        filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.55));
+      }
+      50% {
+        transform: rotate(180deg) scale(1.16);
+        filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.92));
+      }
+      100% {
+        transform: rotate(360deg) scale(0.95);
+        filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.55));
+      }
+    }
+
+    .aura-sparkle-idle {
+      animation: auraShimmer 4.2s ease-in-out infinite;
+    }
+
+    .aura-sparkle-active {
+      animation: auraSpinRotate 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* Voice Recording Pulse */
+    @keyframes voiceRipple {
+      0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6); }
+      70% { box-shadow: 0 0 0 11px rgba(212, 175, 55, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+    }
+    .voice-recording {
+      animation: voiceRipple 1.4s infinite;
+      background-color: rgba(212, 175, 55, 0.16) !important;
+      color: #AA820A !important;
+    }
+
+    /* Markdown Typography */
+    .markdown-body {
+      color: #1A1A1A;
+      line-height: 1.72;
+      font-size: 0.96rem;
+      word-wrap: break-word;
+    }
+    .markdown-body p { margin-bottom: 0.9rem; }
+    .markdown-body p:last-child { margin-bottom: 0; }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      color: #1A1A1A;
+      margin-top: 1.35rem;
+      margin-bottom: 0.55rem;
+      line-height: 1.35;
+    }
+    .markdown-body h1 { font-size: 1.45rem; }
+    .markdown-body h2 { font-size: 1.24rem; }
+    .markdown-body h3 { font-size: 1.08rem; }
+    .markdown-body ul, .markdown-body ol {
+      margin-left: 1.4rem;
+      margin-bottom: 0.95rem;
+    }
+    .markdown-body ul { list-style-type: disc; }
+    .markdown-body ol { list-style-type: decimal; }
+    .markdown-body li { margin-bottom: 0.35rem; }
+    .markdown-body li::marker { color: #B88E14; }
+    .markdown-body strong { font-weight: 600; color: #111111; }
+    .markdown-body blockquote {
+      border-left: 3px solid #D4AF37;
+      background-color: #FAF8F5;
+      padding: 0.65rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 0.75rem 0.75rem 0;
+      color: #4B5563;
+    }
+    .markdown-body a {
+      color: #AA820A;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.88rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .markdown-body th {
+      background-color: #FAF8F5;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .markdown-body td {
+      padding: 0.55rem 0.85rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+    }
+    .markdown-body :not(pre) > code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      background-color: #FAF8F5;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      color: #8F6B00;
+      padding: 0.14rem 0.38rem;
+      border-radius: 0.4rem;
+    }
+
+    /* Code Block Styling */
+    .code-block-wrapper {
+      margin: 1.05rem 0;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background-color: #FAF8F5;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.06);
+    }
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.48rem 0.9rem;
+      background: linear-gradient(90deg, #FAF8F5 0%, #F5EFE2 100%);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+      font-size: 0.75rem;
+      color: #6B7280;
+    }
+    .code-block-wrapper pre {
+      margin: 0 !important;
+      padding: 0.95rem !important;
+      background: #FFFFFF !important;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+    .code-block-wrapper pre code {
+      background: transparent !important;
+      padding: 0 !important;
+      border: none !important;
+    }
+
+    /* Streaming Cursor */
+    .streaming-cursor::after {
+      content: '●';
+      color: #D4AF37;
+      margin-left: 4px;
+      font-size: 0.82em;
+      animation: blinkCursor 0.85s infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+
+    /* AURA CODE Canvas Viewport Frame */
+    .preview-frame-desktop {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+    .preview-frame-mobile {
+      width: 375px;
+      max-width: 100%;
+      height: calc(100% - 24px);
+      margin: 12px auto;
+      border-radius: 28px;
+      border: 8px solid #1A1A1A;
+      box-shadow: 0 20px 50px rgba(26, 26, 26, 0.18);
+    }
+  </style>
+</head>
+
+<body class="h-screen w-screen flex overflow-hidden bg-alabaster text-charcoal selection:bg-goldLight/60 selection:text-charcoal">
+
+  <!-- ===================================================================== -->
+  <!-- SIGN IN / ACCOUNT GATE OVERLAY (Shown when no active profile selected) -->
+  <!-- ===================================================================== -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ivory/95 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gold-strong shadow-gold-lg p-7 sm:p-8 my-auto">
+      <!-- Brand Emblem -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-ivory border border-gold-hairline shadow-gold-sm flex items-center justify-center mb-3.5">
+          <!-- Fire / Flame AURA Emblem -->
+          <svg class="w-8 h-8 aura-sparkle-idle" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="authGoldGrad" x1="4" y1="2" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F3E5AB"/>
+                <stop offset="45%" stop-color="#D4AF37"/>
+                <stop offset="100%" stop-color="#AA820A"/>
+              </linearGradient>
+            </defs>
+            <path d="M15.2 2.5C15.2 2.5 22 7.6 22 14.8C22 19.8 18.2 24.5 13.5 24.5C8.8 24.5 6 20.8 6 16.6C6 13.2 8.2 10.6 9.8 9.3C9.5 11.4 10.6 12.7 11.8 12.7C13.2 12.7 12.1 7.2 15.2 2.5Z" fill="url(#authGoldGrad)" stroke="#AA820A" stroke-width="0.9" stroke-linejoin="round"/>
+            <path d="M13.6 14.5C15.4 16.1 16.4 18.1 16.4 20.1C16.4 22.3 14.9 24 13.1 24C11.3 24 10.1 22.4 10.1 20.4C10.1 18.5 11.8 16.6 13.6 14.5Z" fill="#FFFFFF" fill-opacity="0.72"/>
+          </svg>
+        </div>
+        <h1 class="font-display font-bold text-2xl tracking-tight text-charcoal">Welcome to <span class="text-gold-gradient">AURA</span></h1>
+        <p class="text-xs text-slateMuted mt-1">Sign in to your personal luxury AI workspace or continue as Guest.</p>
+      </div>
+
+      <!-- Existing Saved Profiles List (if any) -->
+      <div id="savedProfilesSection" class="hidden mb-5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slateMuted mb-2">Saved Local Profiles</div>
+        <div id="savedProfilesList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+        <div class="relative my-4 flex items-center justify-center">
+          <div class="border-t border-gold-hairline w-full"></div>
+          <span class="bg-white px-3 text-[11px] uppercase tracking-wider text-slateMuted">Or Create Profile</span>
+          <div class="border-t border-gold-hairline w-full"></div>
+        </div>
+      </div>
+
+      <!-- Create / Sign In Form -->
+      <form id="createProfileForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Display Name</label>
+          <input type="text" id="authNameInput" required placeholder="e.g., Elena Vance" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Email Address</label>
+          <input type="email" id="authEmailInput" required placeholder="elena@atelier.com" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Custom Avatar URL <span class="font-normal text-slateMuted">(Optional)</span></label>
+          <input type="url" id="authAvatarInput" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gold-metallic text-white font-semibold text-sm shadow-gold-sm hover:shadow-gold-md transition-all cursor-pointer mt-1">
+          Sign In / Create Workspace
+        </button>
+      </form>
+
+      <!-- Guest & Import Options -->
+      <div class="mt-4 pt-4 border-t border-gold-hairline flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <button type="button" id="continueGuestBtn" class="w-full sm:w-auto flex-1 py-2 px-3.5 rounded-xl bg-ivory border border-gold-hairline hover:border-champagne text-xs font-semibold text-charcoal transition-all cursor-pointer">
+          Continue as Guest
+        </button>
+        <button type="button" id="authImportBackupBtn" class="w-full sm:w-auto py-2 px-3.5 rounded-xl bg-white border border-gold-hairline hover:border-champagne text-xs font-medium text-goldDark transition-all cursor-pointer flex items-center justify-center gap-1.5">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Import JSON</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Backup Restore -->
+  <input type="file" id="importJsonFileInput" accept="application/json,.json" class="hidden" />
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-charcoal/25 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT COLLAPSIBLE SIDEBAR                                             -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-ivory border-r border-gold-hairline flex flex-col justify-between transition-all duration-300 ease-in-out transform -translate-x-full lg:translate-x-0 shrink-0">
+    
+    <!-- Top Section: Brand + New Chat + AURA CODE Toggle -->
+    <div class="p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-white border border-gold-hairline shadow-gold-sm flex items-center justify-center">
+            <!-- Sidebar Fire / Flame AURA Emblem -->
+            <svg id="sidebarLogoSvg" class="w-5 h-5 aura-sparkle-idle" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sidebarGoldGrad" x1="4" y1="2" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F3E5AB"/>
+                  <stop offset="45%" stop-color="#D4AF37"/>
+                  <stop offset="100%" stop-color="#AA820A"/>
+                </linearGradient>
+              </defs>
+              <path d="M15.2 2.5C15.2 2.5 22 7.6 22 14.8C22 19.8 18.2 24.5 13.5 24.5C8.8 24.5 6 20.8 6 16.6C6 13.2 8.2 10.6 9.8 9.3C9.5 11.4 10.6 12.7 11.8 12.7C13.2 12.7 12.1 7.2 15.2 2.5Z" fill="url(#sidebarGoldGrad)" stroke="#AA820A" stroke-width="0.9" stroke-linejoin="round"/>
+              <path d="M13.6 14.5C15.4 16.1 16.4 18.1 16.4 20.1C16.4 22.3 14.9 24 13.1 24C11.3 24 10.1 22.4 10.1 20.4C10.1 18.5 11.8 16.6 13.6 14.5Z" fill="#FFFFFF" fill-opacity="0.72"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-bold text-base tracking-tight text-charcoal">AURA</span>
+            <span class="block text-[10px] font-semibold uppercase tracking-widest text-goldDark -mt-1">Atelier AI</span>
+          </div>
+        </div>
+
+        <button id="closeSidebarMobileBtn" class="lg:hidden p-2 rounded-xl text-slateMuted hover:text-charcoal hover:bg-white/80 transition-colors cursor-pointer" title="Close Sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- + New Chat Gold-Bordered Pill Button -->
+      <button id="newChatBtn" class="w-full py-2.5 px-4 rounded-full bg-white border border-gold-strong text-charcoal font-medium text-sm flex items-center justify-center gap-2 shadow-gold-sm hover:shadow-gold-md hover:border-champagne transition-all duration-200 group cursor-pointer">
+        <i data-lucide="plus" class="w-4 h-4 text-goldDark group-hover:rotate-90 transition-transform duration-200"></i>
+        <span>New Chat</span>
+      </button>
+
+      <!-- Highlighted AURA CODE Mode Button -->
+      <button id="auraCodeModeBtn" class="w-full py-2.5 px-3.5 rounded-2xl bg-gold-soft border border-gold-hairline hover:border-champagne text-charcoal font-medium text-sm flex items-center justify-between transition-all duration-200 cursor-pointer group">
+        <span class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-white border border-gold-hairline flex items-center justify-center shadow-2xs">
+            <i data-lucide="code-2" class="w-4 h-4 text-goldDark"></i>
+          </span>
+          <span class="font-display font-semibold tracking-tight">AURA CODE</span>
+        </span>
+        <span id="auraCodeStatusPill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-gold-hairline text-goldDark">
+          Canvas
+        </span>
+      </button>
+
+      <!-- Search Recent Chats -->
+      <div class="relative mt-0.5">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slateMuted absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="chatSearchInput"
+          placeholder="Search chats & apps..."
+          class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/85 border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-xs text-charcoal placeholder-slateMuted transition-all"
+        />
+      </div>
+    </div>
+
+    <!-- Middle Section: Recent Chats & Saved Apps -->
+    <div class="flex-1 overflow-y-auto px-3 py-1">
+      <div class="px-2 mb-1.5 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slateMuted">Recent &amp; Saved Apps</span>
+        <span id="chatCountBadge" class="text-[11px] text-goldDark font-medium"></span>
+      </div>
+      <div id="recentChatsList" class="space-y-1">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- Bottom Utility Bar: API Key Vault, Custom Persona, Install App on Phone -->
+    <div class="p-3 border-t border-gold-hairline bg-ivory/95 space-y-1.5">
+      <button id="sidebarApiVaultBtn" class="w-full py-2 px-3 rounded-xl bg-white border border-gold-hairline hover:border-champagne hover:shadow-gold-sm flex items-center justify-between text-xs font-medium text-charcoal transition-all cursor-pointer">
+        <span class="flex items-center gap-2">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-goldDark"></i>
+          <span>API Key Vault</span>
+        </span>
+        <span id="sidebarApiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      </button>
+
+      <button id="sidebarPersonaBtn" class="w-full py-2 px-3 rounded-xl bg-white border border-gold-hairline hover:border-champagne hover:shadow-gold-sm flex items-center justify-between text-xs font-medium text-charcoal transition-all cursor-pointer">
+        <span class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-goldDark"></i>
+          <span>Custom Persona</span>
+        </span>
+        <span id="personaActiveBadge" class="text-[10px] text-slateMuted">Default</span>
+      </button>
+
+      <button id="sidebarInstallPwaBtn" class="w-full py-2 px-3 rounded-xl bg-gold-metallic text-white shadow-gold-sm hover:shadow-gold-md flex items-center justify-center gap-2 text-xs font-semibold transition-all cursor-pointer">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span>Install App on Phone</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SHELL                                                -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col h-full min-w-0 bg-alabaster relative">
+    
+    <!-- Top Header Bar -->
+    <header class="h-16 px-3 sm:px-5 border-b border-gold-hairline glass-surface flex items-center justify-between z-20 shrink-0 gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+        <!-- Sidebar Toggle -->
+        <button id="toggleSidebarBtn" class="p-2 rounded-xl text-charcoal hover:bg-ivory border border-transparent hover:border-gold-hairline transition-all cursor-pointer shrink-0" title="Toggle Sidebar">
+          <i data-lucide="panel-left" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Categorized Gemini Model Selector Dropdown -->
+        <div class="relative min-w-0" id="modelSelectorContainer">
+          <button id="modelDropdownBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-ivory border border-transparent hover:border-gold-hairline transition-all cursor-pointer max-w-full">
+            <span class="font-display font-semibold text-sm sm:text-base text-charcoal truncate" id="selectedModelLabel">Gemini 2.5 Pro</span>
+            <span id="selectedModelBadge" class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gold-soft border border-gold-hairline text-goldDark">PRO</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-goldDark transition-transform duration-200 shrink-0" id="modelDropdownChevron"></i>
+          </button>
+
+          <!-- Model Dropdown Menu -->
+          <div id="modelDropdownMenu" class="hidden absolute left-0 mt-2 w-[320px] sm:w-[370px] rounded-2xl bg-white border border-gold-strong shadow-gold-lg p-2.5 z-50 max-h-[80vh] overflow-y-auto">
+            <div id="modelCategoriesContainer" class="space-y-3">
+              <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Custom Model ID Override Input -->
+            <div class="mt-3 pt-3 border-t border-gold-hairline">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-goldDark mb-1.5 px-1">
+                Custom Gemini Model ID Override
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  id="customModelInput"
+                  placeholder="e.g., gemini-2.5-flash-lite"
+                  class="flex-1 px-3 py-1.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-xs font-mono text-charcoal"
+                />
+                <button type="button" id="applyCustomModelBtn" class="px-3 py-1.5 rounded-xl bg-gold-metallic text-white text-xs font-semibold shadow-2xs cursor-pointer">
+                  Use
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Header Controls: API Status Badge + Profile Menu -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- API Status Badge -->
+        <button id="headerApiBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer">
+          <span id="headerApiDot" class="w-2 h-2 rounded-full"></span>
+          <span id="headerApiText" class="hidden sm:inline">Key Required</span>
+          <span class="sm:hidden">API</span>
+        </button>
+
+        <!-- User Profile Avatar Button & Menu -->
+        <div class="relative" id="profileMenuContainer">
+          <button id="profileMenuBtn" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-ivory border border-gold-hairline hover:border-champagne transition-all cursor-pointer">
+            <div id="headerAvatarCircle" class="w-7 h-7 rounded-full bg-gold-metallic text-white font-display font-bold text-xs flex items-center justify-center overflow-hidden">
+              G
+            </div>
+            <span id="headerUserName" class="hidden md:inline text-xs font-semibold text-charcoal max-w-[110px] truncate">Guest</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slateMuted"></i>
+          </button>
+
+          <!-- Profile Dropdown -->
+          <div id="profileDropdownMenu" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-gold-strong shadow-gold-lg p-3 z-50">
+            <div class="flex items-center gap-3 pb-3 border-b border-gold-hairline">
+              <div id="dropdownAvatarCircle" class="w-10 h-10 rounded-full bg-gold-metallic text-white font-display font-bold text-sm flex items-center justify-center overflow-hidden shrink-0">
+                G
+              </div>
+              <div class="min-w-0 flex-1">
+                <p id="dropdownUserName" class="font-display font-bold text-sm text-charcoal truncate">Guest User</p>
+                <p id="dropdownUserEmail" class="text-xs text-slateMuted truncate">guest@aura.local</p>
+              </div>
+            </div>
+
+            <div class="py-2 space-y-1">
+              <button id="menuEditProfileBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-ivory text-xs font-medium text-charcoal flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="user-cog" class="w-4 h-4 text-goldDark"></i>
+                <span>Edit Profile &amp; Avatar</span>
+              </button>
+              <button id="menuApiVaultBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-ivory text-xs font-medium text-charcoal flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="key-round" class="w-4 h-4 text-goldDark"></i>
+                <span>API Key Vault</span>
+              </button>
+              <button id="menuExportBackupBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-ivory text-xs font-medium text-charcoal flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4 text-goldDark"></i>
+                <span>Export / Backup Account (JSON)</span>
+              </button>
+              <button id="menuImportBackupBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-ivory text-xs font-medium text-charcoal flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4 text-goldDark"></i>
+                <span>Import Account Backup</span>
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-gold-hairline">
+              <button id="menuSwitchAccountBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 text-xs font-semibold text-red-600 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Switch Account / Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- WORKSPACE SPLIT AREA: CHAT PANE + AURA CODE CANVAS PANE             -->
+    <!-- =================================================================== -->
+    <div class="flex-1 flex min-h-0 relative overflow-hidden">
+      
+      <!-- LEFT / MAIN CHAT PANE -->
+      <div id="chatPaneWrapper" class="flex-1 flex flex-col h-full min-w-0 relative transition-all duration-300">
+        
+        <!-- Scrollable Chat Messages Area -->
+        <main id="chatScrollContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-44 scroll-smooth">
+          
+          <!-- Empty State View -->
+          <div id="emptyStateView" class="max-w-3xl mx-auto min-h-[calc(100vh-16rem)] flex flex-col items-center justify-center py-6">
+            <div class="w-16 h-16 rounded-2xl bg-ivory border border-gold-hairline shadow-gold-md flex items-center justify-center mb-5">
+              <!-- Hero Fire / Flame AURA Emblem -->
+              <svg class="w-9 h-9 aura-sparkle-idle" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="heroGoldGrad" x1="4" y1="2" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#F3E5AB"/>
+                    <stop offset="45%" stop-color="#D4AF37"/>
+                    <stop offset="100%" stop-color="#AA820A"/>
+                  </linearGradient>
+                </defs>
+                <path d="M15.2 2.5C15.2 2.5 22 7.6 22 14.8C22 19.8 18.2 24.5 13.5 24.5C8.8 24.5 6 20.8 6 16.6C6 13.2 8.2 10.6 9.8 9.3C9.5 11.4 10.6 12.7 11.8 12.7C13.2 12.7 12.1 7.2 15.2 2.5Z" fill="url(#heroGoldGrad)" stroke="#AA820A" stroke-width="0.9" stroke-linejoin="round"/>
+                <path d="M13.6 14.5C15.4 16.1 16.4 18.1 16.4 20.1C16.4 22.3 14.9 24 13.1 24C11.3 24 10.1 22.4 10.1 20.4C10.1 18.5 11.8 16.6 13.6 14.5Z" fill="#FFFFFF" fill-opacity="0.72"/>
+              </svg>
+            </div>
+
+            <h1 id="emptyGreetingHeading" class="font-display font-bold text-3xl sm:text-4xl md:text-[42px] text-center tracking-tight text-gold-gradient leading-tight mb-2.5">
+              Hello, Guest
+            </h1>
+            <p class="text-slateMuted text-sm sm:text-base text-center max-w-lg mb-9">
+              How can AURA elevate your work today? Converse naturally, analyze imagery, or build live interactive apps in AURA CODE.
+            </p>
+
+            <!-- 4 Interactive Prompt Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full">
+              <button class="suggestion-card text-left p-4 rounded-2xl bg-ivory border border-gold-hairline hover:border-champagne hover:bg-white hover:shadow-gold-md transition-all duration-200 group cursor-pointer flex flex-col justify-between gap-3"
+                      data-code-mode="true"
+                      data-prompt="Build a luxury interactive Pomodoro & Deep Focus Timer web app in a single HTML file with a white and champagne gold aesthetic, ambient chime synthesized with Web Audio API, task checklist, and session statistics.">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-goldDark flex items-center gap-1.5">
+                    <span>Code an App</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white border border-gold-hairline text-[9px]">AURA CODE</span>
+                  </span>
+                  <div class="w-8 h-8 rounded-xl bg-white border border-gold-hairline flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <i data-lucide="app-window" class="w-4 h-4 text-goldDark"></i>
+                  </div>
+                </div>
+                <p class="text-sm text-charcoal font-medium leading-snug">
+                  Build an interactive luxury Pomodoro &amp; Focus Timer web app
+                </p>
+              </button>
+
+              <button class="suggestion-card text-left p-4 rounded-2xl bg-ivory border border-gold-hairline hover:border-champagne hover:bg-white hover:shadow-gold-md transition-all duration-200 group cursor-pointer flex flex-col justify-between gap-3"
+                      data-code-mode="false"
+                      data-prompt="Provide a comprehensive, structured deep-research briefing on solid-state battery breakthroughs, comparing energy density, charging speeds, safety, and commercialization timelines.">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-goldDark">Deep Research</span>
+                  <div class="w-8 h-8 rounded-xl bg-white border border-gold-hairline flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <i data-lucide="microscope" class="w-4 h-4 text-goldDark"></i>
+                  </div>
+                </div>
+                <p class="text-sm text-charcoal font-medium leading-snug">
+                  Deep research briefing on solid-state battery breakthroughs
+                </p>
+              </button>
+
+              <button class="suggestion-card text-left p-4 rounded-2xl bg-ivory border border-gold-hairline hover:border-champagne hover:bg-white hover:shadow-gold-md transition-all duration-200 group cursor-pointer flex flex-col justify-between gap-3"
+                      data-code-mode="false"
+                      data-prompt="Write a refined brand manifesto and launch narrative for an architectural timepiece atelier based in Geneva, blending mechanical heritage with modern minimalism.">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-goldDark">Creative Writing</span>
+                  <div class="w-8 h-8 rounded-xl bg-white border border-gold-hairline flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <i data-lucide="feather" class="w-4 h-4 text-goldDark"></i>
+                  </div>
+                </div>
+                <p class="text-sm text-charcoal font-medium leading-snug">
+                  Craft a brand manifesto for a Geneva timepiece atelier
+                </p>
+              </button>
+
+              <button class="suggestion-card text-left p-4 rounded-2xl bg-ivory border border-gold-hairline hover:border-champagne hover:bg-white hover:shadow-gold-md transition-all duration-200 group cursor-pointer flex flex-col justify-between gap-3"
+                      data-code-mode="false"
+                      data-prompt="Analyze the mathematical intuition behind Bayes' Theorem and the Kelly Criterion for capital allocation, including LaTeX formulas and a worked numerical example.">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-goldDark">Analyze Data</span>
+                  <div class="w-8 h-8 rounded-xl bg-white border border-gold-hairline flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <i data-lucide="sigma" class="w-4 h-4 text-goldDark"></i>
+                  </div>
+                </div>
+                <p class="text-sm text-charcoal font-medium leading-snug">
+                  Derive Bayes' Theorem &amp; Kelly Criterion with LaTeX math
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Chat Stream -->
+          <div id="messagesStream" class="hidden max-w-[780px] mx-auto space-y-7 pt-2">
+            <!-- Messages dynamically injected here -->
+          </div>
+        </main>
+
+        <!-- Floating Bottom Prompt Bar -->
+        <div class="absolute bottom-0 inset-x-0 pointer-events-none bg-gradient-to-t from-white via-white/95 to-transparent pt-5 pb-3.5 px-3 sm:px-6 z-20">
+          <div class="max-w-[780px] mx-auto pointer-events-auto">
+            
+            <!-- Active Mode Indicator Pill above Prompt Box (when AURA CODE is ON) -->
+            <div id="codeModeBanner" class="hidden mb-2 px-3.5 py-1.5 rounded-full bg-ivory border border-gold-strong shadow-2xs flex items-center justify-between text-xs">
+              <span class="flex items-center gap-2 font-medium text-charcoal">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-goldDark"></i>
+                <span><strong>AURA CODE</strong> Active — Responses will stream directly into the Live App Canvas</span>
+              </span>
+              <button type="button" id="disableCodeModeBannerBtn" class="text-[11px] font-semibold text-goldDark hover:underline cursor-pointer">
+                Turn Off
+              </button>
+            </div>
+
+            <!-- Main Composer Container -->
+            <div class="rounded-3xl bg-white border border-gold-strong shadow-gold-md focus-within:shadow-gold-lg focus-within:border-champagne transition-all duration-200 p-2.5 sm:p-3">
+              
+              <!-- Multimodal Attachment Preview Strip -->
+              <div id="attachmentPreviewStrip" class="hidden px-2 pt-1 pb-2.5 flex items-center gap-3 border-b border-gold-hairline mb-2">
+                <div class="relative">
+                  <img id="attachmentThumb" src="" alt="Preview" class="h-14 w-14 object-cover rounded-xl border border-gold-hairline shadow-2xs" />
+                  <button id="removeAttachmentBtn" type="button" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-charcoal text-white hover:bg-goldDark flex items-center justify-center shadow-sm cursor-pointer" title="Remove">
+                    <i data-lucide="x" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <div class="text-xs text-slateMuted min-w-0">
+                  <p id="attachmentFileName" class="font-medium text-charcoal truncate max-w-[200px]">image.png</p>
+                  <p class="text-[11px] text-goldDark">Attached for Gemini multimodal vision</p>
+                </div>
+              </div>
+
+              <!-- Input Row -->
+              <div class="flex items-end gap-1.5 sm:gap-2">
+                <input type="file" id="imageFileInput" accept="image/png, image/jpeg, image/webp, image/gif" class="hidden" />
+
+                <!-- Upload Image Button -->
+                <button id="attachImageBtn" type="button" class="p-2.5 rounded-full text-slateMuted hover:text-goldDark hover:bg-ivory transition-colors shrink-0 cursor-pointer" title="Attach image">
+                  <i data-lucide="image-plus" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Live Camera Button -->
+                <button id="openCameraBtn" type="button" class="p-2.5 rounded-full text-slateMuted hover:text-goldDark hover:bg-ivory transition-colors shrink-0 cursor-pointer" title="Capture from Live Camera">
+                  <i data-lucide="camera" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Auto-expanding Textarea -->
+                <textarea
+                  id="promptTextarea"
+                  rows="1"
+                  placeholder="Ask AURA anything or attach a photo..."
+                  class="flex-1 max-h-40 py-2.5 px-1 bg-transparent text-charcoal placeholder-slateMuted text-[15px] leading-relaxed resize-none focus:outline-none"
+                ></textarea>
+
+                <!-- Voice Input Microphone -->
+                <button id="voiceInputBtn" type="button" class="p-2.5 rounded-full text-slateMuted hover:text-goldDark hover:bg-ivory transition-all shrink-0 cursor-pointer" title="Voice input">
+                  <i data-lucide="mic" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Metallic Gold Send / Stop Button -->
+                <button id="sendOrStopBtn" type="button" class="w-10 h-10 rounded-full bg-gold-metallic text-white flex items-center justify-center shadow-gold-sm hover:shadow-gold-md transition-all shrink-0 cursor-pointer" title="Send message">
+                  <i data-lucide="arrow-up" class="w-5 h-5 stroke-[2.25]"></i>
+                </button>
+              </div>
+            </div>
+
+            <p class="text-center text-[11px] text-slateMuted mt-1.5">
+              AURA stores all data locally in your browser. Verify important outputs.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT PANE: AURA CODE INTERACTIVE LIVE APP CANVAS                   -->
+      <!-- =================================================================== -->
+      <section id="auraCodeCanvasPane" class="hidden fixed lg:static inset-0 z-30 lg:z-auto w-full lg:w-[54%] xl:w-[56%] h-full bg-ivory border-l border-gold-hairline flex flex-col shrink-0">
+        
+        <!-- Canvas Toolbar Header -->
+        <div class="h-14 px-4 bg-white border-b border-gold-hairline flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-gold-soft border border-gold-hairline flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4 text-goldDark"></i>
+            </div>
+            <span id="canvasAppTitle" class="font-display font-bold text-sm text-charcoal truncate">AURA CODE Studio</span>
+          </div>
+
+          <!-- View Tabs: Live Preview vs Source Code -->
+          <div class="flex items-center bg-ivory p-1 rounded-xl border border-gold-hairline shrink-0">
+            <button id="tabLivePreviewBtn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-charcoal shadow-2xs border border-gold-hairline transition-all cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5 text-goldDark"></i>
+              <span>Live Preview</span>
+            </button>
+            <button id="tabSourceCodeBtn" class="px-3 py-1 rounded-lg text-xs font-medium text-slateMuted hover:text-charcoal transition-all cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="code" class="w-3.5 h-3.5"></i>
+              <span>Source Code</span>
+            </button>
+          </div>
+
+          <!-- Viewport & Download Controls -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="hidden sm:flex items-center bg-ivory p-1 rounded-xl border border-gold-hairline">
+              <button id="viewportDesktopBtn" class="p-1.5 rounded-lg bg-white text-goldDark shadow-2xs cursor-pointer" title="Desktop Viewport (100%)">
+                <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="viewportMobileBtn" class="p-1.5 rounded-lg text-slateMuted hover:text-charcoal cursor-pointer" title="Mobile Viewport (375px)">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <button id="refreshCanvasBtn" class="p-2 rounded-xl bg-ivory border border-gold-hairline hover:border-champagne text-charcoal transition-all cursor-pointer" title="Refresh Preview">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <button id="downloadHtmlAppBtn" class="px-3 py-1.5 rounded-xl bg-gold-metallic text-white text-xs font-semibold shadow-gold-sm hover:shadow-gold-md transition-all cursor-pointer flex items-center gap-1.5" title="Download standalone HTML file">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Download HTML App</span>
+            </button>
+
+            <button id="closeCanvasPaneBtn" class="p-2 rounded-xl text-slateMuted hover:text-charcoal hover:bg-ivory transition-colors cursor-pointer" title="Close Canvas">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Content Area -->
+        <div class="flex-1 relative overflow-hidden bg-[#F4F1EA]">
+          
+          <!-- Live Preview Iframe Container -->
+          <div id="canvasPreviewContainer" class="w-full h-full overflow-auto flex flex-col">
+            <iframe
+              id="auraCodeIframe"
+              sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
+              class="preview-frame-desktop bg-white border-0 transition-all duration-300"
+              title="AURA CODE Live Preview"
+            ></iframe>
+          </div>
+
+          <!-- Source Code View Container -->
+          <div id="canvasSourceContainer" class="hidden w-full h-full overflow-auto bg-white p-4">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-gold-hairline">
+              <span class="text-xs font-mono text-slateMuted">index.html (Standalone Self-Contained App)</span>
+              <button id="copyCanvasSourceBtn" class="px-3 py-1 rounded-lg bg-ivory border border-gold-hairline hover:border-champagne text-xs font-semibold text-charcoal flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-goldDark"></i>
+                <span>Copy Source</span>
+              </button>
+            </div>
+            <pre class="text-xs font-mono leading-relaxed text-charcoal whitespace-pre-wrap break-words"><code id="canvasSourceCodeDisplay"></code></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: API KEY VAULT                                                -->
+  <!-- ===================================================================== -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/35 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gold-strong shadow-gold-lg overflow-hidden">
+      <div class="px-6 pt-6 pb-4 bg-ivory border-b border-gold-hairline flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white border border-gold-hairline shadow-gold-sm flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5 text-goldDark"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-charcoal">API Key Vault</h2>
+            <p class="text-xs text-slateMuted">Scoped to <span id="vaultProfileName" class="font-semibold text-charcoal">Guest</span></p>
+          </div>
+        </div>
+        <button class="close-modal-btn p-2 rounded-xl text-slateMuted hover:text-charcoal hover:bg-white cursor-pointer" data-target="apiKeyModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slateMuted leading-relaxed">
+          Enter your personal Google Gemini API key (<code class="text-goldDark bg-ivory px-1.5 py-0.5 rounded border border-gold-hairline">AIza...</code>). It is saved strictly in your browser's <code class="text-goldDark bg-ivory px-1.5 py-0.5 rounded border border-gold-hairline">localStorage</code> and sent only to Google's API.
+        </p>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Google Gemini API Key</label>
+          <div class="relative flex items-center">
+            <input
+              type="password"
+              id="apiKeyInput"
+              placeholder="AIzaSy..."
+              autocomplete="off"
+              class="w-full pl-4 pr-11 py-3 rounded-2xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm font-mono text-charcoal"
+            />
+            <button type="button" id="toggleKeyVisibilityBtn" class="absolute right-3 p-1.5 rounded-lg text-slateMuted hover:text-charcoal cursor-pointer">
+              <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-ivory border border-gold-hairline flex items-center justify-between">
+          <span class="text-xs font-medium text-charcoal">Need an API Key?</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-goldDark hover:underline">
+            <span>Google AI Studio</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="clearApiKeyBtn" class="px-4 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold cursor-pointer">
+            Clear Key
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" class="close-modal-btn px-4 py-2.5 rounded-xl border border-gold-hairline text-xs font-medium text-slateMuted hover:text-charcoal cursor-pointer" data-target="apiKeyModal">
+              Cancel
+            </button>
+            <button type="button" id="saveApiKeyBtn" class="px-5 py-2.5 rounded-xl bg-gold-metallic text-white text-xs font-semibold shadow-gold-sm hover:shadow-gold-md cursor-pointer">
+              Save Key
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CUSTOM PERSONA / SYSTEM INSTRUCTIONS                         -->
+  <!-- ===================================================================== -->
+  <div id="personaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/35 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-3xl bg-white border border-gold-strong shadow-gold-lg overflow-hidden">
+      <div class="px-6 pt-6 pb-4 bg-ivory border-b border-gold-hairline flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white border border-gold-hairline shadow-gold-sm flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-goldDark"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-charcoal">Custom Persona &amp; Instructions</h2>
+            <p class="text-xs text-slateMuted">Tailor how AURA thinks, formats, and responds</p>
+          </div>
+        </div>
+        <button class="close-modal-btn p-2 rounded-xl text-slateMuted hover:text-charcoal hover:bg-white cursor-pointer" data-target="personaModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="persona-preset-btn px-3 py-1 rounded-full bg-ivory border border-gold-hairline hover:border-champagne text-xs font-medium text-charcoal cursor-pointer"
+                  data-instruction="">
+            Default AURA
+          </button>
+          <button type="button" class="persona-preset-btn px-3 py-1 rounded-full bg-ivory border border-gold-hairline hover:border-champagne text-xs font-medium text-charcoal cursor-pointer"
+                  data-instruction="You are a Principal Software Architect. Provide concise, production-grade code, highlight edge cases, and prioritize performance and security.">
+            Principal Architect
+          </button>
+          <button type="button" class="persona-preset-btn px-3 py-1 rounded-full bg-ivory border border-gold-hairline hover:border-champagne text-xs font-medium text-charcoal cursor-pointer"
+                  data-instruction="You are an Executive Strategy Advisor. Respond with crisp executive summaries, structured bullet points, and clear decision frameworks.">
+            Executive Strategist
+          </button>
+          <button type="button" class="persona-preset-btn px-3 py-1 rounded-full bg-ivory border border-gold-hairline hover:border-champagne text-xs font-medium text-charcoal cursor-pointer"
+                  data-instruction="You are a Socratic Tutor. Explain complex topics intuitively using clear analogies, step-by-step derivations, and check for understanding.">
+            Socratic Tutor
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">System Instruction</label>
+          <textarea
+            id="systemInstructionTextarea"
+            rows="5"
+            placeholder="e.g., Always respond with structured headings, concise explanations, and clean TypeScript examples..."
+            class="w-full p-3.5 rounded-2xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm text-charcoal leading-relaxed resize-none"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" class="close-modal-btn px-4 py-2 rounded-xl border border-gold-hairline text-xs font-medium text-slateMuted hover:text-charcoal cursor-pointer" data-target="personaModal">
+            Cancel
+          </button>
+          <button type="button" id="savePersonaBtn" class="px-5 py-2 rounded-xl bg-gold-metallic text-white text-xs font-semibold shadow-gold-sm cursor-pointer">
+            Save Persona
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: EDIT USER PROFILE                                            -->
+  <!-- ===================================================================== -->
+  <div id="editProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/35 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gold-strong shadow-gold-lg overflow-hidden">
+      <div class="px-6 pt-6 pb-4 bg-ivory border-b border-gold-hairline flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg text-charcoal">Edit Profile</h2>
+        <button class="close-modal-btn p-2 rounded-xl text-slateMuted hover:text-charcoal hover:bg-white cursor-pointer" data-target="editProfileModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Display Name</label>
+          <input type="text" id="editProfileNameInput" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Email</label>
+          <input type="email" id="editProfileEmailInput" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">Avatar Image URL (Optional)</label>
+          <input type="url" id="editProfileAvatarInput" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal-btn px-4 py-2 rounded-xl border border-gold-hairline text-xs font-medium text-slateMuted cursor-pointer" data-target="editProfileModal">Cancel</button>
+          <button type="button" id="saveEditProfileBtn" class="px-5 py-2 rounded-xl bg-gold-metallic text-white text-xs font-semibold shadow-gold-sm cursor-pointer">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: INSTALL APP ON PHONE (PWA GUIDE & PROMPT)                    -->
+  <!-- ===================================================================== -->
+  <div id="installPwaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/35 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gold-strong shadow-gold-lg overflow-hidden">
+      <div class="px-6 pt-6 pb-4 bg-ivory border-b border-gold-hairline flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white border border-gold-hairline shadow-gold-sm flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-5 h-5 text-goldDark"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-charcoal">Install AURA on Phone</h2>
+            <p class="text-xs text-slateMuted">Standalone Full-Screen Progressive Web App</p>
+          </div>
+        </div>
+        <button class="close-modal-btn p-2 rounded-xl text-slateMuted hover:text-charcoal hover:bg-white cursor-pointer" data-target="installPwaModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Native One-Click Prompt Banner (shown when beforeinstallprompt is captured) -->
+        <div id="nativeInstallPromptBox" class="hidden p-4 rounded-2xl bg-gold-soft border border-gold-strong text-center space-y-2.5">
+          <p class="text-xs font-semibold text-charcoal">Direct installation is ready on your device!</p>
+          <button type="button" id="triggerNativeInstallBtn" class="w-full py-2.5 px-4 rounded-xl bg-gold-metallic text-white text-xs font-bold shadow-gold-sm cursor-pointer">
+            Install AURA Now
+          </button>
+        </div>
+
+        <!-- iOS Safari Instructions -->
+        <div class="p-4 rounded-2xl bg-ivory border border-gold-hairline space-y-2">
+          <div class="flex items-center gap-2 font-display font-bold text-xs uppercase tracking-wider text-goldDark">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>iPhone &amp; iPad (Safari)</span>
+          </div>
+          <ol class="text-xs text-charcoal space-y-1.5 list-decimal ml-4 leading-relaxed">
+            <li>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 rounded bg-white border border-gold-hairline font-mono text-[11px]">⍐</span> at the bottom of Safari.</li>
+            <li>Scroll down and tap <strong>"Add to Home Screen"</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner to launch AURA full-screen.</li>
+          </ol>
+        </div>
+
+        <!-- Android Chrome Instructions -->
+        <div class="p-4 rounded-2xl bg-ivory border border-gold-hairline space-y-2">
+          <div class="flex items-center gap-2 font-display font-bold text-xs uppercase tracking-wider text-goldDark">
+            <i data-lucide="chrome" class="w-4 h-4"></i>
+            <span>Android (Chrome / Edge)</span>
+          </div>
+          <ol class="text-xs text-charcoal space-y-1.5 list-decimal ml-4 leading-relaxed">
+            <li>Tap the <strong>three-dot menu</strong> (<span class="font-mono">⋮</span>) in the top-right browser bar.</li>
+            <li>Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</li>
+            <li>Confirm installation to add the golden AURA icon to your home screen.</li>
+          </ol>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" class="close-modal-btn px-5 py-2 rounded-xl bg-charcoal text-white text-xs font-semibold cursor-pointer" data-target="installPwaModal">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: RENAME CONVERSATION                                          -->
+  <!-- ===================================================================== -->
+  <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/35 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-3xl bg-white border border-gold-strong shadow-gold-lg p-6 space-y-4">
+      <h3 class="font-display font-bold text-lg text-charcoal">Rename Conversation</h3>
+      <input
+        type="text"
+        id="renameChatInput"
+        class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-gold-hairline focus:border-champagne focus:bg-white focus:outline-none text-sm text-charcoal"
+        placeholder="Conversation title..."
+      />
+      <div class="flex justify-end gap-2">
+        <button type="button" class="close-modal-btn px-4 py-2 rounded-xl border border-gold-hairline text-xs text-slateMuted cursor-pointer" data-target="renameModal">Cancel</button>
+        <button type="button" id="confirmRenameBtn" class="px-5 py-2 rounded-xl bg-gold-metallic text-white text-xs font-semibold shadow-gold-sm cursor-pointer">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: LIVE CAMERA CAPTURE                                          -->
+  <!-- ===================================================================== -->
+  <div id="cameraModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/45 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gold-strong shadow-gold-lg overflow-hidden">
+      <div class="px-6 pt-5 pb-4 bg-ivory border-b border-gold-hairline flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white border border-gold-hairline shadow-gold-sm flex items-center justify-center">
+            <i data-lucide="camera" class="w-4 h-4 text-goldDark"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-charcoal">Live Camera Vision</h3>
+            <p class="text-[11px] text-slateMuted">Capture a snapshot to analyze with Gemini</p>
+          </div>
+        </div>
+        <button type="button" id="closeCameraModalBtn" class="p-2 rounded-xl text-slateMuted hover:text-charcoal hover:bg-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="relative rounded-2xl overflow-hidden bg-charcoal aspect-video border border-gold-hairline flex items-center justify-center">
+          <video id="cameraVideoFeed" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <canvas id="cameraCaptureCanvas" class="hidden"></canvas>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="switchCameraFacingBtn" class="px-3.5 py-2.5 rounded-xl bg-ivory border border-gold-hairline hover:border-champagne text-xs font-medium text-charcoal flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-goldDark"></i>
+            <span>Flip Camera</span>
+          </button>
+
+          <button type="button" id="capturePhotoBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-gold-metallic text-white text-xs font-semibold shadow-gold-sm hover:shadow-gold-md flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="aperture" class="w-4 h-4"></i>
+            <span>Capture Snapshot</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. PWA INLINE MANIFEST, FAVICON & SERVICE WORKER REGISTRATION
+      // =========================================================================
+      function setupProgressiveWebApp() {
+        const auraSvgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
+          <rect x="16" y="16" width="480" height="480" rx="98" fill="none" stroke="#D4AF37" stroke-width="14"/>
+          <defs>
+            <linearGradient id="g" x1="80" y1="80" x2="432" y2="432" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F3E5AB"/>
+              <stop offset="48%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#AA820A"/>
+            </linearGradient>
+          </defs>
+          <path d="M278 52C278 52 396 142 396 270C396 360 328 446 244 446C160 446 110 378 110 302C110 240 150 194 178 170C173 208 193 232 215 232C240 232 220 132 278 52Z" fill="url(#g)" stroke="#AA820A" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M248 266C280 295 298 331 298 367C298 406 271 437 239 437C207 437 185 408 185 372C185 338 215 304 248 266Z" fill="#FFFFFF" fill-opacity="0.76"/>
+        </svg>`;
+
+        const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(auraSvgIcon);
+        const faviconEl = document.getElementById('pwa-favicon');
+        if (faviconEl) faviconEl.href = iconDataUri;
+        const appleTouchEl = document.getElementById('apple-touch-icon');
+        if (appleTouchEl) appleTouchEl.href = iconDataUri;
+
+        const manifestObj = {
+          name: 'AURA — Luxury AI Studio',
+          short_name: 'AURA',
+          description: 'Luxury White & Champagne Gold AI Workspace & Live App Builder powered by Google Gemini.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#FFFFFF',
+          theme_color: '#FFFFFF',
+          icons: [
+            { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        try {
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById('pwa-manifest');
+          if (manifestLink) manifestLink.href = manifestUrl;
+        } catch (_) {}
+
+        if ('serviceWorker' in navigator) {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          try {
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          } catch (_) {}
+        }
+      }
+
+      // =========================================================================
+      // 2. GOOGLE GEMINI MODEL CATALOG
+      // =========================================================================
+      const DEFAULT_MODEL_ID = 'gemini-2.5-pro';
+
+      const MODEL_CATEGORIES = [
+        {
+          category: 'Gemini 2.5 Series (Flagship & Reasoning)',
+          models: [
+            { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro', badge: 'PRO', desc: 'Premier reasoning, coding, architecture & complex multimodal analysis' },
+            { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', badge: 'FAST', desc: 'High-speed adaptive thinking & everyday multimodal intelligence' },
+            { id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash-Lite', badge: 'LITE', desc: 'Ultra-low latency & high-efficiency instant responses' },
+          ]
+        },
+        {
+          category: 'Gemini 2.0 Series (Classic)',
+          models: [
+            { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', badge: 'CLASSIC', desc: 'Balanced speed and reliability for general tasks' },
+            { id: 'gemini-2.0-flash-lite', name: 'Gemini 2.0 Flash-Lite', badge: 'LITE', desc: 'Lightweight low-latency text and vision generation' },
+          ]
+        }
+      ];
+
+      function findModelMeta(modelId) {
+        for (const group of MODEL_CATEGORIES) {
+          const found = group.models.find((m) => m.id === modelId);
+          if (found) return found;
+        }
+        return { id: modelId, name: modelId, badge: 'CUSTOM', desc: 'Custom user-specified Gemini model ID' };
+      }
+
+      // =========================================================================
+      // 3. ACCOUNT SYSTEM & PER-PROFILE LOCALSTORAGE
+      // =========================================================================
+      const GLOBAL_KEYS = {
+        PROFILES: 'aura_profiles_v1',
+        ACTIVE_PROFILE_ID: 'aura_active_profile_id_v1',
+      };
+
+      const state = {
+        profiles: [],
+        activeProfileId: null,
+        profileData: {
+          apiKey: '',
+          selectedModel: DEFAULT_MODEL_ID,
+          systemInstruction: '',
+          chats: [],
+          activeChatId: null,
+        },
+        auraCodeMode: false,
+        canvasOpen: false,
+        canvasHtml: '',
+        canvasTab: 'preview', // 'preview' | 'code'
+        canvasViewport: 'desktop', // 'desktop' | 'mobile'
+        pendingAttachment: null,
+        isStreaming: false,
+        abortController: null,
+        isRecording: false,
+        recognition: null,
+        renamingChatId: null,
+        desktopSidebarCollapsed: false,
+        deferredInstallPrompt: null,
+        cameraStream: null,
+        cameraFacingMode: 'environment',
+      };
+
+      function getProfileStorageKey(profileId) {
+        return `aura_workspace_${profileId}_v1`;
+      }
+
+      function loadAllProfiles() {
+        try {
+          const raw = localStorage.getItem(GLOBAL_KEYS.PROFILES);
+          state.profiles = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(state.profiles)) state.profiles = [];
+        } catch (_) {
+          state.profiles = [];
+        }
+        state.activeProfileId = localStorage.getItem(GLOBAL_KEYS.ACTIVE_PROFILE_ID) || null;
+      }
+
+      function saveProfilesRegistry() {
+        localStorage.setItem(GLOBAL_KEYS.PROFILES, JSON.stringify(state.profiles));
+        if (state.activeProfileId) {
+          localStorage.setItem(GLOBAL_KEYS.ACTIVE_PROFILE_ID, state.activeProfileId);
+        } else {
+          localStorage.removeItem(GLOBAL_KEYS.ACTIVE_PROFILE_ID);
+        }
+      }
+
+      function getActiveProfile() {
+        return state.profiles.find((p) => p.id === state.activeProfileId) || null;
+      }
+
+      function loadProfileWorkspace(profileId) {
+        const defaults = {
+          apiKey: '',
+          selectedModel: DEFAULT_MODEL_ID,
+          systemInstruction: '',
+          chats: [],
+          activeChatId: null,
+        };
+        try {
+          const raw = localStorage.getItem(getProfileStorageKey(profileId));
+          if (!raw) {
+            state.profileData = { ...defaults };
+          } else {
+            const parsed = JSON.parse(raw);
+            state.profileData = {
+              apiKey: parsed.apiKey || '',
+              selectedModel: parsed.selectedModel || DEFAULT_MODEL_ID,
+              systemInstruction: parsed.systemInstruction || '',
+              chats: Array.isArray(parsed.chats) ? parsed.chats : [],
+              activeChatId: parsed.activeChatId || null,
+            };
+          }
+        } catch (_) {
+          state.profileData = { ...defaults };
+        }
+      }
+
+      function saveProfileWorkspace() {
+        if (!state.activeProfileId) return;
+        try {
+          localStorage.setItem(
+            getProfileStorageKey(state.activeProfileId),
+            JSON.stringify(state.profileData)
+          );
+        } catch (_) {
+          showToast('Browser storage full. Export a JSON backup or delete older image chats.', 'error');
+        }
+      }
+
+      function activateProfile(profileId) {
+        const profile = state.profiles.find((p) => p.id === profileId);
+        if (!profile) return;
+        state.activeProfileId = profile.id;
+        saveProfilesRegistry();
+        loadProfileWorkspace(profile.id);
+        hideAuthGate();
+        refreshFullUI();
+      }
+
+      function createOrSignInProfile(name, email, avatarUrl = '', isGuest = false) {
+        const cleanEmail = email.trim().toLowerCase();
+        let existing = state.profiles.find((p) => p.email.toLowerCase() === cleanEmail);
+
+        if (existing) {
+          existing.name = name.trim() || existing.name;
+          if (avatarUrl.trim()) existing.avatarUrl = avatarUrl.trim();
+        } else {
+          existing = {
+            id: 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: name.trim() || (isGuest ? 'Guest' : 'AURA Member'),
+            email: cleanEmail || 'guest@aura.local',
+            avatarUrl: avatarUrl.trim(),
+            isGuest,
+            createdAt: Date.now(),
+          };
+          state.profiles.unshift(existing);
+        }
+
+        saveProfilesRegistry();
+        activateProfile(existing.id);
+        showToast(`Signed in as ${existing.name}`, 'success');
+      }
+
+      function signOutToGate() {
+        if (state.isStreaming) stopStreaming();
+        state.activeProfileId = null;
+        localStorage.removeItem(GLOBAL_KEYS.ACTIVE_PROFILE_ID);
+        closeAllDropdowns();
+        showAuthGate();
+      }
+
+      // =========================================================================
+      // 4. DOM REFERENCES
+      // =========================================================================
+      const els = {
+        authGateOverlay: document.getElementById('authGateOverlay'),
+        savedProfilesSection: document.getElementById('savedProfilesSection'),
+        savedProfilesList: document.getElementById('savedProfilesList'),
+        createProfileForm: document.getElementById('createProfileForm'),
+        authNameInput: document.getElementById('authNameInput'),
+        authEmailInput: document.getElementById('authEmailInput'),
+        authAvatarInput: document.getElementById('authAvatarInput'),
+        continueGuestBtn: document.getElementById('continueGuestBtn'),
+        authImportBackupBtn: document.getElementById('authImportBackupBtn'),
+        importJsonFileInput: document.getElementById('importJsonFileInput'),
+
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+        closeSidebarMobileBtn: document.getElementById('closeSidebarMobileBtn'),
+        sidebarLogoSvg: document.getElementById('sidebarLogoSvg'),
+        newChatBtn: document.getElementById('newChatBtn'),
+        auraCodeModeBtn: document.getElementById('auraCodeModeBtn'),
+        auraCodeStatusPill: document.getElementById('auraCodeStatusPill'),
+        chatSearchInput: document.getElementById('chatSearchInput'),
+        recentChatsList: document.getElementById('recentChatsList'),
+        chatCountBadge: document.getElementById('chatCountBadge'),
+
+        sidebarApiVaultBtn: document.getElementById('sidebarApiVaultBtn'),
+        sidebarApiDot: document.getElementById('sidebarApiDot'),
+        sidebarPersonaBtn: document.getElementById('sidebarPersonaBtn'),
+        personaActiveBadge: document.getElementById('personaActiveBadge'),
+        sidebarInstallPwaBtn: document.getElementById('sidebarInstallPwaBtn'),
+
+        modelSelectorContainer: document.getElementById('modelSelectorContainer'),
+        modelDropdownBtn: document.getElementById('modelDropdownBtn'),
+        selectedModelLabel: document.getElementById('selectedModelLabel'),
+        selectedModelBadge: document.getElementById('selectedModelBadge'),
+        modelDropdownChevron: document.getElementById('modelDropdownChevron'),
+        modelDropdownMenu: document.getElementById('modelDropdownMenu'),
+        modelCategoriesContainer: document.getElementById('modelCategoriesContainer'),
+        customModelInput: document.getElementById('customModelInput'),
+        applyCustomModelBtn: document.getElementById('applyCustomModelBtn'),
+
+        headerApiBadge: document.getElementById('headerApiBadge'),
+        headerApiDot: document.getElementById('headerApiDot'),
+        headerApiText: document.getElementById('headerApiText'),
+
+        profileMenuContainer: document.getElementById('profileMenuContainer'),
+        profileMenuBtn: document.getElementById('profileMenuBtn'),
+        headerAvatarCircle: document.getElementById('headerAvatarCircle'),
+        headerUserName: document.getElementById('headerUserName'),
+        profileDropdownMenu: document.getElementById('profileDropdownMenu'),
+        dropdownAvatarCircle: document.getElementById('dropdownAvatarCircle'),
+        dropdownUserName: document.getElementById('dropdownUserName'),
+        dropdownUserEmail: document.getElementById('dropdownUserEmail'),
+
+        chatScrollContainer: document.getElementById('chatScrollContainer'),
+        emptyStateView: document.getElementById('emptyStateView'),
+        emptyGreetingHeading: document.getElementById('emptyGreetingHeading'),
+        messagesStream: document.getElementById('messagesStream'),
+
+        codeModeBanner: document.getElementById('codeModeBanner'),
+        disableCodeModeBannerBtn: document.getElementById('disableCodeModeBannerBtn'),
+        attachmentPreviewStrip: document.getElementById('attachmentPreviewStrip'),
+        attachmentThumb: document.getElementById('attachmentThumb'),
+        attachmentFileName: document.getElementById('attachmentFileName'),
+        removeAttachmentBtn: document.getElementById('removeAttachmentBtn'),
+        imageFileInput: document.getElementById('imageFileInput'),
+        attachImageBtn: document.getElementById('attachImageBtn'),
+        openCameraBtn: document.getElementById('openCameraBtn'),
+        promptTextarea: document.getElementById('promptTextarea'),
+        voiceInputBtn: document.getElementById('voiceInputBtn'),
+        sendOrStopBtn: document.getElementById('sendOrStopBtn'),
+
+        auraCodeCanvasPane: document.getElementById('auraCodeCanvasPane'),
+        canvasAppTitle: document.getElementById('canvasAppTitle'),
+        tabLivePreviewBtn: document.getElementById('tabLivePreviewBtn'),
+        tabSourceCodeBtn: document.getElementById('tabSourceCodeBtn'),
+        viewportDesktopBtn: document.getElementById('viewportDesktopBtn'),
+        viewportMobileBtn: document.getElementById('viewportMobileBtn'),
+        refreshCanvasBtn: document.getElementById('refreshCanvasBtn'),
+        downloadHtmlAppBtn: document.getElementById('downloadHtmlAppBtn'),
+        closeCanvasPaneBtn: document.getElementById('closeCanvasPaneBtn'),
+        canvasPreviewContainer: document.getElementById('canvasPreviewContainer'),
+        auraCodeIframe: document.getElementById('auraCodeIframe'),
+        canvasSourceContainer: document.getElementById('canvasSourceContainer'),
+        copyCanvasSourceBtn: document.getElementById('copyCanvasSourceBtn'),
+        canvasSourceCodeDisplay: document.getElementById('canvasSourceCodeDisplay'),
+
+        apiKeyModal: document.getElementById('apiKeyModal'),
+        vaultProfileName: document.getElementById('vaultProfileName'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        toggleKeyVisibilityBtn: document.getElementById('toggleKeyVisibilityBtn'),
+        eyeIcon: document.getElementById('eyeIcon'),
+        clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+        saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
+
+        personaModal: document.getElementById('personaModal'),
+        systemInstructionTextarea: document.getElementById('systemInstructionTextarea'),
+        savePersonaBtn: document.getElementById('savePersonaBtn'),
+
+        editProfileModal: document.getElementById('editProfileModal'),
+        editProfileNameInput: document.getElementById('editProfileNameInput'),
+        editProfileEmailInput: document.getElementById('editProfileEmailInput'),
+        editProfileAvatarInput: document.getElementById('editProfileAvatarInput'),
+        saveEditProfileBtn: document.getElementById('saveEditProfileBtn'),
+
+        installPwaModal: document.getElementById('installPwaModal'),
+        nativeInstallPromptBox: document.getElementById('nativeInstallPromptBox'),
+        triggerNativeInstallBtn: document.getElementById('triggerNativeInstallBtn'),
+
+        renameModal: document.getElementById('renameModal'),
+        renameChatInput: document.getElementById('renameChatInput'),
+        confirmRenameBtn: document.getElementById('confirmRenameBtn'),
+
+        cameraModal: document.getElementById('cameraModal'),
+        closeCameraModalBtn: document.getElementById('closeCameraModalBtn'),
+        cameraVideoFeed: document.getElementById('cameraVideoFeed'),
+        cameraCaptureCanvas: document.getElementById('cameraCaptureCanvas'),
+        switchCameraFacingBtn: document.getElementById('switchCameraFacingBtn'),
+        capturePhotoBtn: document.getElementById('capturePhotoBtn'),
+
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      // =========================================================================
+      // 5. MARKDOWN, SYNTAX HIGHLIGHTING & KATEX RENDERING
+      // =========================================================================
+      function configureMarkdown() {
+        if (typeof marked === 'undefined') return;
+        const renderer = new marked.Renderer();
+
+        renderer.code = function (codeObj, infostring) {
+          const rawCode = typeof codeObj === 'object' ? codeObj.text : codeObj;
+          const langRaw = typeof codeObj === 'object' ? codeObj.lang : infostring;
+          const language = (langRaw || 'plaintext').trim().split(/\s+/)[0].toLowerCase();
+
+          let highlighted = '';
+          try {
+            if (typeof hljs !== 'undefined' && language && hljs.getLanguage(language)) {
+              highlighted = hljs.highlight(rawCode, { language }).value;
+            } else if (typeof hljs !== 'undefined') {
+              highlighted = hljs.highlightAuto(rawCode).value;
+            } else {
+              highlighted = escapeHtml(rawCode);
+            }
+          } catch (_) {
+            highlighted = escapeHtml(rawCode);
+          }
+
+          const encodedCode = encodeURIComponent(rawCode);
+          const isHtmlBlock = language === 'html' || rawCode.trim().toLowerCase().startsWith('<!doctype html') || rawCode.trim().toLowerCase().startsWith('<html');
+
+          const openCanvasBtn = isHtmlBlock
+            ? `<button type="button" class="open-in-canvas-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gold-metallic text-white text-[11px] font-semibold shadow-2xs cursor-pointer" data-code="${encodedCode}">
+                 <span>Open in AURA CODE</span>
+               </button>`
+            : '';
+
+          return `
+            <div class="code-block-wrapper">
+              <div class="code-block-header">
+                <span class="uppercase tracking-wider text-[11px] font-semibold text-goldDark">${escapeHtml(language || 'code')}</span>
+                <div class="flex items-center gap-1.5">
+                  ${openCanvasBtn}
+                  <button type="button" class="copy-code-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gold-hairline hover:border-champagne text-charcoal text-[11px] font-medium transition-all cursor-pointer" data-code="${encodedCode}">
+                    <span>Copy code</span>
+                  </button>
+                </div>
+              </div>
+              <pre><code class="hljs language-${escapeHtml(language)}">${highlighted}</code></pre>
+            </div>
+          `;
+        };
+
+        marked.setOptions({ renderer, breaks: true, gfm: true });
+      }
+
+      function renderMarkdownWithMath(markdownText) {
+        if (!markdownText) return '';
+        try {
+          const rawHtml = marked.parse(markdownText);
+          const cleanHtml =
+            typeof DOMPurify !== 'undefined'
+              ? DOMPurify.sanitize(rawHtml, { ADD_ATTR: ['data-code', 'class'] })
+              : rawHtml;
+
+          if (typeof renderMathInElement === 'function') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = cleanHtml;
+            renderMathInElement(tempDiv, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false },
+                { left: '\\(', right: '\\)', display: false },
+                { left: '\\[', right: '\\]', display: true }
+              ],
+              throwOnError: false
+            });
+            return tempDiv.innerHTML;
+          }
+          return cleanHtml;
+        } catch (_) {
+          return `<p>${escapeHtml(markdownText)}</p>`;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // =========================================================================
+      // 6. TOASTS & CLIPBOARD
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const isError = type === 'error';
+        const isSuccess = type === 'success';
+        const borderClass = isError ? 'border-red-300' : isSuccess ? 'border-champagne' : 'border-gold-hairline';
+        const iconName = isError ? 'alert-circle' : isSuccess ? 'check-circle-2' : 'sparkles';
+        const iconColor = isError ? 'text-red-500' : 'text-goldDark';
+
+        toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border ${borderClass} shadow-gold-md text-xs sm:text-sm text-charcoal transition-all duration-300`;
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i><span class="flex-1 leading-snug">${escapeHtml(message)}</span>`;
+
+        els.toastContainer.appendChild(toast);
+        lucide.createIcons({ nodes: [toast] });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch (_) {
+          success = false;
+        }
+        document.body.removeChild(ta);
+        return success;
+      }
+
+      // =========================================================================
+      // 7. AUTH GATE & PROFILE UI RENDERING
+      // =========================================================================
+      function showAuthGate() {
+        renderSavedProfilesList();
+        els.authGateOverlay.classList.remove('hidden');
+        els.authGateOverlay.classList.add('flex');
+      }
+
+      function hideAuthGate() {
+        els.authGateOverlay.classList.add('hidden');
+        els.authGateOverlay.classList.remove('flex');
+      }
+
+      function renderSavedProfilesList() {
+        if (state.profiles.length === 0) {
+          els.savedProfilesSection.classList.add('hidden');
+          return;
+        }
+        els.savedProfilesSection.classList.remove('hidden');
+        els.savedProfilesList.innerHTML = state.profiles
+          .map((p) => {
+            const initials = (p.name || 'U').slice(0, 2).toUpperCase();
+            const avatarContent = p.avatarUrl
+              ? `<img src="${escapeHtml(p.avatarUrl)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+              : initials;
+            return `
+              <button type="button" class="saved-profile-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-ivory border border-gold-hairline hover:border-champagne hover:bg-white transition-all cursor-pointer text-left" data-profile-id="${p.id}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-full bg-gold-metallic text-white font-display font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                    ${avatarContent}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-charcoal truncate">${escapeHtml(p.name)}</p>
+                    <p class="text-[11px] text-slateMuted truncate">${escapeHtml(p.email)}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-semibold text-goldDark shrink-0">Enter →</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function renderUserProfileHeader() {
+        const profile = getActiveProfile();
+        if (!profile) return;
+
+        const firstName = (profile.name || 'Guest').split(' ')[0];
+        const initials = (profile.name || 'G').slice(0, 2).toUpperCase();
+
+        els.headerUserName.textContent = firstName;
+        els.dropdownUserName.textContent = profile.name;
+        els.dropdownUserEmail.textContent = profile.email;
+        els.emptyGreetingHeading.textContent = `Hello, ${firstName}`;
+        els.vaultProfileName.textContent = profile.name;
+
+        const renderAvatarInto = (el) => {
+          if (profile.avatarUrl) {
+            el.innerHTML = `<img src="${escapeHtml(profile.avatarUrl)}" alt="${escapeHtml(initials)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />`;
+          } else {
+            el.textContent = initials;
+          }
+        };
+        renderAvatarInto(els.headerAvatarCircle);
+        renderAvatarInto(els.dropdownAvatarCircle);
+      }
+
+      // =========================================================================
+      // 8. API STATUS, MODEL SELECTOR & PERSONA UI
+      // =========================================================================
+      function updateApiStatusUI() {
+        const connected = Boolean(state.profileData.apiKey && state.profileData.apiKey.trim().length > 10);
+        if (connected) {
+          els.headerApiBadge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-gold-strong bg-ivory text-charcoal hover:shadow-gold-sm transition-all cursor-pointer';
+          els.headerApiDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          els.headerApiText.textContent = 'API Connected';
+          els.sidebarApiDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        } else {
+          els.headerApiBadge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-amber-300 bg-amber-50/80 text-amber-900 hover:bg-amber-100/70 transition-all cursor-pointer';
+          els.headerApiDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+          els.headerApiText.textContent = 'Key Required';
+          els.sidebarApiDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        }
+      }
+
+      function renderModelSelector() {
+        const currentMeta = findModelMeta(state.profileData.selectedModel);
+        els.selectedModelLabel.textContent = currentMeta.name;
+        els.selectedModelBadge.textContent = currentMeta.badge;
+
+        els.modelCategoriesContainer.innerHTML = MODEL_CATEGORIES.map((group) => {
+          const itemsHtml = group.models
+            .map((m) => {
+              const selected = m.id === state.profileData.selectedModel;
+              return `
+                <button type="button" class="model-select-btn w-full text-left p-2.5 rounded-xl flex items-start justify-between gap-2.5 transition-all cursor-pointer ${
+                  selected ? 'bg-ivory border border-gold-strong shadow-2xs' : 'hover:bg-ivory/75 border border-transparent'
+                }" data-model-id="${m.id}">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="font-display font-semibold text-xs text-charcoal">${m.name}</span>
+                      <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                        selected ? 'bg-gold-metallic text-white' : 'bg-gold-soft border border-gold-hairline text-goldDark'
+                      }">${m.badge}</span>
+                    </div>
+                    <p class="text-[11px] text-slateMuted leading-snug mt-0.5">${m.desc}</p>
+                    <p class="text-[10px] font-mono text-slateMuted/80 mt-0.5">${m.id}</p>
+                  </div>
+                  <div class="mt-0.5 shrink-0">
+                    ${selected ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-goldDark"></i>' : ''}
+                  </div>
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div>
+              <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-goldDark">${group.category}</div>
+              <div class="space-y-1">${itemsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons({ nodes: [els.modelCategoriesContainer] });
+      }
+
+      function updatePersonaBadgeUI() {
+        const hasCustom = Boolean(state.profileData.systemInstruction && state.profileData.systemInstruction.trim());
+        els.personaActiveBadge.textContent = hasCustom ? 'Active' : 'Default';
+        els.personaActiveBadge.className = hasCustom ? 'text-[10px] font-bold text-goldDark' : 'text-[10px] text-slateMuted';
+      }
+
+      // =========================================================================
+      // 9. CHAT SESSIONS, PINNING, EXPORT & AURA CODE CANVAS
+      // =========================================================================
+      function getActiveChat() {
+        return state.profileData.chats.find((c) => c.id === state.profileData.activeChatId) || null;
+      }
+
+      function createNewChat(title = 'New Conversation', isCodeProject = false) {
+        const chat = {
+          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title,
+          pinned: false,
+          isCodeProject,
+          generatedHtml: '',
+          updatedAt: Date.now(),
+          messages: [],
+        };
+        state.profileData.chats.unshift(chat);
+        state.profileData.activeChatId = chat.id;
+        saveProfileWorkspace();
+        renderSidebarChats();
+        renderActiveChatView();
+        return chat;
+      }
+
+      function startFreshChat() {
+        if (state.isStreaming) stopStreaming();
+        state.profileData.activeChatId = null;
+        saveProfileWorkspace();
+        clearPendingAttachment();
+        if (!state.auraCodeMode) {
+          closeAuraCodeCanvas();
+        }
+        renderSidebarChats();
+        renderActiveChatView();
+        closeMobileSidebar();
+        els.promptTextarea.focus();
+      }
+
+      function switchChat(chatId) {
+        if (state.isStreaming) stopStreaming();
+        state.profileData.activeChatId = chatId;
+        saveProfileWorkspace();
+        renderSidebarChats();
+        renderActiveChatView();
+        closeMobileSidebar();
+
+        const chat = getActiveChat();
+        if (chat && chat.generatedHtml) {
+          openAuraCodeCanvas(chat.generatedHtml, chat.title);
+        } else if (!state.auraCodeMode) {
+          closeAuraCodeCanvas();
+        }
+      }
+
+      function togglePinChat(chatId) {
+        const chat = state.profileData.chats.find((c) => c.id === chatId);
+        if (!chat) return;
+        chat.pinned = !chat.pinned;
+        saveProfileWorkspace();
+        renderSidebarChats();
+        showToast(chat.pinned ? 'Pinned to top' : 'Unpinned');
+      }
+
+      function exportChatAsMarkdown(chatId) {
+        const chat = state.profileData.chats.find((c) => c.id === chatId);
+        if (!chat) return;
+        const lines = [`# ${chat.title}`, `_Exported from AURA on ${new Date().toLocaleString()}_`, ''];
+        for (const m of chat.messages) {
+          const speaker = m.role === 'user' ? '## User' : `## AURA (${m.model || 'Gemini'})`;
+          lines.push(speaker, '', m.text || (m.image ? '[Image Attachment]' : ''), '');
+        }
+        triggerFileDownload(
+          lines.join('\n'),
+          `${chat.title.replace(/[^a-z0-9]+/gi, '_').toLowerCase() || 'aura_chat'}.md`,
+          'text/markdown;charset=utf-8'
+        );
+        showToast('Exported chat as Markdown', 'success');
+      }
+
+      function deleteChat(chatId) {
+        if (state.isStreaming && state.profileData.activeChatId === chatId) stopStreaming();
+        state.profileData.chats = state.profileData.chats.filter((c) => c.id !== chatId);
+        if (state.profileData.activeChatId === chatId) {
+          state.profileData.activeChatId = state.profileData.chats[0]?.id || null;
+        }
+        saveProfileWorkspace();
+        renderSidebarChats();
+        renderActiveChatView();
+        showToast('Conversation deleted');
+      }
+
+      function renderSidebarChats() {
+        const query = (els.chatSearchInput.value || '').trim().toLowerCase();
+        let list = [...state.profileData.chats];
+
+        if (query) {
+          list = list.filter((c) => c.title.toLowerCase().includes(query));
+        }
+
+        list.sort((a, b) => {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+
+        els.chatCountBadge.textContent = list.length > 0 ? `${list.length}` : '';
+
+        if (list.length === 0) {
+          els.recentChatsList.innerHTML = `<div class="px-3 py-6 text-center text-xs text-slateMuted">No matching chats or saved apps.</div>`;
+          return;
+        }
+
+        els.recentChatsList.innerHTML = list
+          .map((chat) => {
+            const isActive = chat.id === state.profileData.activeChatId;
+            const hasApp = Boolean(chat.generatedHtml || chat.isCodeProject);
+            const iconName = hasApp ? 'app-window' : 'message-square';
+
+            return `
+              <div class="group relative flex items-center justify-between rounded-xl px-2.5 py-2 text-xs sm:text-[13px] transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-white border border-gold-strong shadow-gold-sm text-charcoal font-semibold'
+                  : 'text-charcoal/85 hover:bg-white/80 border border-transparent'
+              }" data-chat-id="${chat.id}">
+                <div class="flex items-center gap-2 min-w-0 flex-1 pr-1">
+                  <i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0 ${isActive || hasApp ? 'text-goldDark' : 'text-slateMuted'}"></i>
+                  <span class="truncate">${escapeHtml(chat.title)}</span>
+                  ${chat.pinned ? '<i data-lucide="pin" class="w-3 h-3 text-goldDark shrink-0"></i>' : ''}
+                </div>
+
+                <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
+                  <button type="button" class="pin-chat-btn p-1 rounded-lg text-slateMuted hover:text-goldDark hover:bg-ivory" data-id="${chat.id}" title="${chat.pinned ? 'Unpin' : 'Pin to top'}">
+                    <i data-lucide="pin" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" class="rename-chat-btn p-1 rounded-lg text-slateMuted hover:text-goldDark hover:bg-ivory" data-id="${chat.id}" title="Rename">
+                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" class="export-chat-btn p-1 rounded-lg text-slateMuted hover:text-goldDark hover:bg-ivory" data-id="${chat.id}" title="Export Markdown">
+                    <i data-lucide="download" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" class="delete-chat-btn p-1 rounded-lg text-slateMuted hover:text-red-600 hover:bg-red-50" data-id="${chat.id}" title="Delete">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        lucide.createIcons({ nodes: [els.recentChatsList] });
+      }
+
+      // =========================================================================
+      // 10. AURA CODE LIVE APP BUILDER CONTROLS
+      // =========================================================================
+      function setAuraCodeMode(enabled) {
+        state.auraCodeMode = enabled;
+        if (enabled) {
+          els.auraCodeModeBtn.classList.add('border-champagne', 'shadow-gold-sm');
+          els.auraCodeStatusPill.textContent = 'ON';
+          els.auraCodeStatusPill.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-metallic text-white';
+          els.codeModeBanner.classList.remove('hidden');
+          els.promptTextarea.placeholder = 'Describe the web app, game, or interactive tool to build in AURA CODE...';
+        } else {
+          els.auraCodeModeBtn.classList.remove('border-champagne', 'shadow-gold-sm');
+          els.auraCodeStatusPill.textContent = 'Canvas';
+          els.auraCodeStatusPill.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-gold-hairline text-goldDark';
+          els.codeModeBanner.classList.add('hidden');
+          els.promptTextarea.placeholder = 'Ask AURA anything or attach a photo...';
+        }
+      }
+
+      function extractHtmlFromResponse(text) {
+        if (!text) return null;
+        const fencedMatch = text.match(/```(?:html|htm)\s*([\s\S]*?)(?:```|$)/i);
+        if (fencedMatch && fencedMatch[1] && fencedMatch[1].trim().length > 30) {
+          return fencedMatch[1].trim();
+        }
+        const docMatch = text.match(/(<!DOCTYPE html[\s\S]*<\/html>)/i);
+        if (docMatch && docMatch[1]) {
+          return docMatch[1].trim();
+        }
+        return null;
+      }
+
+      function openAuraCodeCanvas(htmlCode, title = 'AURA CODE App') {
+        state.canvasOpen = true;
+        state.canvasHtml = htmlCode || getDefaultStarterAppHtml();
+        els.canvasAppTitle.textContent = title;
+        els.auraCodeCanvasPane.classList.remove('hidden');
+        els.auraCodeCanvasPane.classList.add('flex');
+        updateCanvasContent();
+      }
+
+      function closeAuraCodeCanvas() {
+        state.canvasOpen = false;
+        els.auraCodeCanvasPane.classList.add('hidden');
+        els.auraCodeCanvasPane.classList.remove('flex');
+      }
+
+      function updateCanvasContent() {
+        els.auraCodeIframe.srcdoc = state.canvasHtml;
+        els.canvasSourceCodeDisplay.textContent = state.canvasHtml;
+      }
+
+      function setCanvasTab(tab) {
+        state.canvasTab = tab;
+        if (tab === 'preview') {
+          els.tabLivePreviewBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-charcoal shadow-2xs border border-gold-hairline transition-all cursor-pointer flex items-center gap-1.5';
+          els.tabSourceCodeBtn.className = 'px-3 py-1 rounded-lg text-xs font-medium text-slateMuted hover:text-charcoal transition-all cursor-pointer flex items-center gap-1.5';
+          els.canvasPreviewContainer.classList.remove('hidden');
+          els.canvasSourceContainer.classList.add('hidden');
+        } else {
+          els.tabSourceCodeBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-charcoal shadow-2xs border border-gold-hairline transition-all cursor-pointer flex items-center gap-1.5';
+          els.tabLivePreviewBtn.className = 'px-3 py-1 rounded-lg text-xs font-medium text-slateMuted hover:text-charcoal transition-all cursor-pointer flex items-center gap-1.5';
+          els.canvasSourceContainer.classList.remove('hidden');
+          els.canvasPreviewContainer.classList.add('hidden');
+        }
+      }
+
+      function setCanvasViewport(mode) {
+        state.canvasViewport = mode;
+        if (mode === 'mobile') {
+          els.auraCodeIframe.className = 'preview-frame-mobile bg-white transition-all duration-300';
+          els.viewportMobileBtn.className = 'p-1.5 rounded-lg bg-white text-goldDark shadow-2xs cursor-pointer';
+          els.viewportDesktopBtn.className = 'p-1.5 rounded-lg text-slateMuted hover:text-charcoal cursor-pointer';
+        } else {
+          els.auraCodeIframe.className = 'preview-frame-desktop bg-white border-0 transition-all duration-300';
+          els.viewportDesktopBtn.className = 'p-1.5 rounded-lg bg-white text-goldDark shadow-2xs cursor-pointer';
+          els.viewportMobileBtn.className = 'p-1.5 rounded-lg text-slateMuted hover:text-charcoal cursor-pointer';
+        }
+      }
+
+      function getDefaultStarterAppHtml() {
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+  body { font-family: system-ui, sans-serif; background: #FAF8F5; color: #1A1A1A; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; text-align:center; padding:24px; }
+  .card { background:#FFF; border:1px solid rgba(212,175,55,0.35); border-radius:24px; padding:36px; max-width:420px; box-shadow:0 12px 32px rgba(212,175,55,0.16); }
+  h1 { font-size:22px; margin:0 0 10px; color:#9E780B; }
+  p { font-size:14px; color:#6B7280; line-height:1.6; margin:0; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>AURA CODE Live Canvas</h1>
+    <p>Ask AURA to build any web app, dashboard, calculator, or interactive game. Your live application will render right here in real time.</p>
+  </div>
+</body>
+</html>`;
+      }
+
+      // =========================================================================
+      // 11. CHAT STREAM RENDERING & MESSAGE ACTIONS
+      // =========================================================================
+      function buildSparkleAvatar(spinning = false) {
+        return `
+          <div class="w-8 h-8 rounded-full bg-ivory border border-gold-hairline shadow-gold-sm flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4 ${spinning ? 'aura-sparkle-active' : 'aura-sparkle-idle'}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="msgSparkleGrad" x1="4" y1="2" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F3E5AB"/>
+                  <stop offset="45%" stop-color="#D4AF37"/>
+                  <stop offset="100%" stop-color="#AA820A"/>
+                </linearGradient>
+              </defs>
+              <path d="M15.2 2.5C15.2 2.5 22 7.6 22 14.8C22 19.8 18.2 24.5 13.5 24.5C8.8 24.5 6 20.8 6 16.6C6 13.2 8.2 10.6 9.8 9.3C9.5 11.4 10.6 12.7 11.8 12.7C13.2 12.7 12.1 7.2 15.2 2.5Z" fill="url(#msgSparkleGrad)" stroke="#AA820A" stroke-width="0.9" stroke-linejoin="round"/>
+              <path d="M13.6 14.5C15.4 16.1 16.4 18.1 16.4 20.1C16.4 22.3 14.9 24 13.1 24C11.3 24 10.1 22.4 10.1 20.4C10.1 18.5 11.8 16.6 13.6 14.5Z" fill="#FFFFFF" fill-opacity="0.72"/>
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderActiveChatView() {
+        const chat = getActiveChat();
+        if (!chat || chat.messages.length === 0) {
+          els.emptyStateView.classList.remove('hidden');
+          els.messagesStream.classList.add('hidden');
+          els.messagesStream.innerHTML = '';
+          return;
+        }
+
+        els.emptyStateView.classList.add('hidden');
+        els.messagesStream.classList.remove('hidden');
+
+        els.messagesStream.innerHTML = chat.messages
+          .map((msg, idx) => {
+            if (msg.role === 'user') {
+              const imgHtml = msg.image
+                ? `<div class="mb-2.5"><img src="${msg.image.previewUrl}" alt="Attachment" class="max-h-60 rounded-2xl border border-gold-hairline object-contain bg-white" /></div>`
+                : '';
+
+              return `
+                <div class="flex flex-col items-end group" data-msg-index="${idx}">
+                  <div class="max-w-[86%] sm:max-w-[76%] rounded-3xl rounded-tr-lg bg-ivory border border-gold-hairline px-5 py-3.5 shadow-2xs text-charcoal">
+                    ${imgHtml}
+                    ${msg.text ? `<p class="whitespace-pre-wrap text-[15px] leading-relaxed">${escapeHtml(msg.text)}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1 mt-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                    <button type="button" class="edit-prompt-btn p-1.5 rounded-lg text-slateMuted hover:text-goldDark hover:bg-ivory cursor-pointer" data-index="${idx}" title="Edit prompt & re-run">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" class="copy-msg-btn p-1.5 rounded-lg text-slateMuted hover:text-goldDark hover:bg-ivory cursor-pointer" data-index="${idx}" title="Copy prompt">
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+
+            const isStreamingThis = state.isStreaming && idx === chat.messages.length - 1;
+            const bodyHtml = msg.error
+              ? `<div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm">
+                   <div class="font-semibold flex items-center gap-1.5 mb-1"><i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i><span>Request Error</span></div>
+                   <p>${escapeHtml(msg.error)}</p>
+                 </div>`
+              : `<div class="markdown-body ${isStreamingThis ? 'streaming-cursor' : ''}" id="msg-content-${idx}">${renderMarkdownWithMath(msg.text || '')}</div>`;
+
+            return `
+              <div class="flex items-start gap-3.5 group" data-msg-index="${idx}">
+                ${buildSparkleAvatar(isStreamingThis)}
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-display font-bold text-xs text-charcoal">AURA</span>
+                    ${msg.model ? `<span class="text-[10px] font-mono text-slateMuted">${escapeHtml(msg.model)}</span>` : ''}
+                  </div>
+                  ${bodyHtml}
+                  ${
+                    !isStreamingThis
+                      ? `<div class="flex items-center gap-1 mt-2.5">
+                           <button type="button" class="copy-msg-btn p-1.5 rounded-lg text-slateMuted hover:text-goldDark hover:bg-ivory cursor-pointer" data-index="${idx}" title="Copy response">
+                             <i data-lucide="copy" class="w-4 h-4"></i>
+                           </button>
+                           <button type="button" class="regenerate-btn p-1.5 rounded-lg text-slateMuted hover:text-goldDark hover:bg-ivory cursor-pointer" data-index="${idx}" title="Regenerate response">
+                             <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                           </button>
+                         </div>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        lucide.createIcons({ nodes: [els.messagesStream] });
+        scrollToBottom();
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(() => {
+          els.chatScrollContainer.scrollTop = els.chatScrollContainer.scrollHeight;
+        });
+      }
+
+      // =========================================================================
+      // 12. GEMINI REST API SSE STREAMING ENGINE
+      // =========================================================================
+      function setStreamingUI(active) {
+        state.isStreaming = active;
+        if (active) {
+          els.sidebarLogoSvg.classList.remove('aura-sparkle-idle');
+          els.sidebarLogoSvg.classList.add('aura-sparkle-active');
+          els.sendOrStopBtn.title = 'Stop generating';
+          els.sendOrStopBtn.innerHTML = `<i data-lucide="square" class="w-4 h-4 fill-white"></i>`;
+        } else {
+          els.sidebarLogoSvg.classList.remove('aura-sparkle-active');
+          els.sidebarLogoSvg.classList.add('aura-sparkle-idle');
+          els.sendOrStopBtn.title = 'Send message';
+          els.sendOrStopBtn.innerHTML = `<i data-lucide="arrow-up" class="w-5 h-5 stroke-[2.25]"></i>`;
+        }
+        lucide.createIcons({ nodes: [els.sendOrStopBtn] });
+      }
+
+      function stopStreaming() {
+        if (state.abortController) {
+          state.abortController.abort();
+          state.abortController = null;
+        }
+        setStreamingUI(false);
+        saveProfileWorkspace();
+        renderActiveChatView();
+      }
+
+      function buildContentsArray(messages) {
+        return messages
+          .filter((m) => !m.error && (m.text || m.image))
+          .map((m) => {
+            const parts = [];
+            if (m.image && m.image.data && m.image.mimeType) {
+              parts.push({
+                inlineData: {
+                  mimeType: m.image.mimeType,
+                  data: m.image.data,
+                },
+              });
+            }
+            if (m.text) {
+              parts.push({ text: m.text });
+            }
+            return {
+              role: m.role === 'user' ? 'user' : 'model',
+              parts,
+            };
+          });
+      }
+
+      async function sendMessage(overrideText = null) {
+        if (state.isStreaming) {
+          stopStreaming();
+          return;
+        }
+
+        const text = overrideText !== null ? overrideText.trim() : els.promptTextarea.value.trim();
+        const attachment = state.pendingAttachment ? { ...state.pendingAttachment } : null;
+
+        if (!text && !attachment) return;
+
+        const effectiveText = text || 'Please analyze this photo in detail and answer what is shown.';
+
+        if (!state.profileData.apiKey || !state.profileData.apiKey.trim()) {
+          showToast('Please enter your Google Gemini API Key in the Vault.', 'error');
+          openModal('apiKeyModal');
+          return;
+        }
+
+        const wantsCodeCanvas =
+          state.auraCodeMode ||
+          /\b(build|create|make|code|generate)\b.*\b(app|website|webpage|game|dashboard|calculator|landing page|portfolio|html)\b/i.test(text);
+
+        let chat = getActiveChat();
+        const titleCandidate = effectiveText ? (effectiveText.length <= 38 ? effectiveText : effectiveText.slice(0, 38).trim() + '…') : 'Image Analysis';
+
+        if (!chat) {
+          chat = createNewChat(titleCandidate, wantsCodeCanvas);
+        } else if (chat.messages.length === 0) {
+          chat.title = titleCandidate;
+          if (wantsCodeCanvas) chat.isCodeProject = true;
+        }
+
+        chat.messages.push({
+          role: 'user',
+          text: effectiveText,
+          image: attachment,
+          timestamp: Date.now(),
+        });
+
+        if (overrideText === null) {
+          els.promptTextarea.value = '';
+          autoResizeTextarea();
+        }
+        clearPendingAttachment();
+
+        chat.messages.push({
+          role: 'model',
+          text: '',
+          model: state.profileData.selectedModel,
+          timestamp: Date.now(),
+        });
+
+        chat.updatedAt = Date.now();
+        saveProfileWorkspace();
+        renderSidebarChats();
+
+        if (wantsCodeCanvas && !state.canvasOpen) {
+          openAuraCodeCanvas(chat.generatedHtml || getDefaultStarterAppHtml(), chat.title);
+        }
+
+        await streamGeminiResponse(chat, wantsCodeCanvas);
+      }
+
+      async function regenerateAt(assistantIdx) {
+        if (state.isStreaming) return;
+        const chat = getActiveChat();
+        if (!chat || assistantIdx < 1) return;
+
+        chat.messages = chat.messages.slice(0, assistantIdx);
+        chat.messages.push({
+          role: 'model',
+          text: '',
+          model: state.profileData.selectedModel,
+          timestamp: Date.now(),
+        });
+        chat.updatedAt = Date.now();
+        saveProfileWorkspace();
+
+        const isCode = Boolean(state.auraCodeMode || chat.isCodeProject || chat.generatedHtml);
+        await streamGeminiResponse(chat, isCode);
+      }
+
+      async function editPromptAt(userIdx) {
+        if (state.isStreaming) return;
+        const chat = getActiveChat();
+        if (!chat || !chat.messages[userIdx]) return;
+
+        const targetMsg = chat.messages[userIdx];
+        els.promptTextarea.value = targetMsg.text || '';
+        autoResizeTextarea();
+        els.promptTextarea.focus();
+
+        chat.messages = chat.messages.slice(0, userIdx);
+        saveProfileWorkspace();
+        renderActiveChatView();
+        showToast('Edit your prompt below and press Send');
+      }
+
+      async function streamGeminiResponse(chat, isCodeCanvasMode = false) {
+        setStreamingUI(true);
+        renderActiveChatView();
+
+        const assistantIdx = chat.messages.length - 1;
+        const history = chat.messages.slice(0, assistantIdx);
+        const contents = buildContentsArray(history);
+
+        let combinedSystemInstruction = (state.profileData.systemInstruction || '').trim();
+        if (isCodeCanvasMode) {
+          const codeDirective =
+            'You are AURA CODE, an elite full-stack web application builder. Whenever creating or updating an app, website, or game, provide a complete, self-contained single-file HTML document (including inline <style> and <script> or Tailwind CDN) wrapped inside a ```html code block so it renders immediately in the live preview sandbox.';
+          combinedSystemInstruction = combinedSystemInstruction
+            ? `${combinedSystemInstruction}\n\n${codeDirective}`
+            : codeDirective;
+        }
+
+        const requestBody = { contents };
+        if (combinedSystemInstruction) {
+          requestBody.systemInstruction = {
+            parts: [{ text: combinedSystemInstruction }],
+          };
+        }
+
+        state.abortController = new AbortController();
+        const modelId = state.profileData.selectedModel;
+        const apiKey = state.profileData.apiKey.trim();
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          modelId
+        )}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody),
+            signal: state.abortController.signal,
+          });
+
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              errMsg = errJson?.error?.message || errMsg;
+            } catch (_) {}
+            throw new Error(errMsg);
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let sseBuffer = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            sseBuffer += decoder.decode(value, { stream: true });
+            const lines = sseBuffer.split('\n');
+            sseBuffer = lines.pop() || '';
+
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith('data:')) continue;
+              const jsonStr = line.slice(5).trim();
+              if (!jsonStr || jsonStr === '[DONE]') continue;
+
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const parts = parsed?.candidates?.[0]?.content?.parts || [];
+                for (const part of parts) {
+                  if (part.text) {
+                    chat.messages[assistantIdx].text += part.text;
+                  }
+                }
+
+                const contentEl = document.getElementById(`msg-content-${assistantIdx}`);
+                if (contentEl) {
+                  contentEl.innerHTML = renderMarkdownWithMath(chat.messages[assistantIdx].text);
+                  scrollToBottom();
+                }
+
+                const extractedHtml = extractHtmlFromResponse(chat.messages[assistantIdx].text);
+                if (extractedHtml) {
+                  chat.generatedHtml = extractedHtml;
+                  chat.isCodeProject = true;
+                  state.canvasHtml = extractedHtml;
+                  if (!state.canvasOpen) {
+                    openAuraCodeCanvas(extractedHtml, chat.title);
+                  } else {
+                    els.canvasSourceCodeDisplay.textContent = extractedHtml;
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+
+          const finalHtml = extractHtmlFromResponse(chat.messages[assistantIdx].text);
+          if (finalHtml) {
+            chat.generatedHtml = finalHtml;
+            chat.isCodeProject = true;
+            openAuraCodeCanvas(finalHtml, chat.title);
+          }
+
+          if (!chat.messages[assistantIdx].text.trim()) {
+            chat.messages[assistantIdx].text = '_No text output returned._';
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            if (!chat.messages[assistantIdx].text.trim()) {
+              chat.messages[assistantIdx].text = '_Generation stopped._';
+            }
+            showToast('Stopped generation');
+          } else {
+            chat.messages[assistantIdx].error = err.message || 'Failed to reach Gemini API.';
+            showToast(err.message || 'Gemini API Error', 'error');
+          }
+        } finally {
+          state.abortController = null;
+          setStreamingUI(false);
+          chat.updatedAt = Date.now();
+          saveProfileWorkspace();
+          renderSidebarChats();
+          renderActiveChatView();
+        }
+      }
+
+      // =========================================================================
+      // 13. MULTIMODAL IMAGE COMPRESSION, LIVE CAMERA, VOICE & JSON BACKUP
+      // =========================================================================
+      function compressImageDataUrl(dataUrl, maxDim = 1280, quality = 0.84) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              mimeType: 'image/jpeg',
+              data: compressed.split(',')[1],
+              previewUrl: compressed,
+            });
+          };
+          img.onerror = () => {
+            resolve({
+              mimeType: 'image/jpeg',
+              data: dataUrl.split(',')[1],
+              previewUrl: dataUrl,
+            });
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      function attachCompressedDataUrl(dataUrl, fileName = 'photo.jpg') {
+        compressImageDataUrl(dataUrl).then((res) => {
+          state.pendingAttachment = {
+            mimeType: res.mimeType,
+            data: res.data,
+            previewUrl: res.previewUrl,
+            fileName,
+          };
+          els.attachmentThumb.src = res.previewUrl;
+          els.attachmentFileName.textContent = fileName;
+          els.attachmentPreviewStrip.classList.remove('hidden');
+          if (!els.promptTextarea.value.trim()) {
+            els.promptTextarea.placeholder = 'Ask about this photo or press Send to analyze it...';
+          }
+          els.promptTextarea.focus();
+        });
+      }
+
+      function handleImageUpload(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid image file.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          attachCompressedDataUrl(e.target.result, file.name);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearPendingAttachment() {
+        state.pendingAttachment = null;
+        els.imageFileInput.value = '';
+        els.attachmentThumb.src = '';
+        els.attachmentPreviewStrip.classList.add('hidden');
+      }
+
+      // Live Camera Capture Controls
+      async function startCameraStream() {
+        stopCameraStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Camera access is not supported in this browser.', 'error');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.cameraFacingMode },
+            audio: false,
+          });
+          state.cameraStream = stream;
+          els.cameraVideoFeed.srcObject = stream;
+          openModal('cameraModal');
+        } catch (err) {
+          showToast('Unable to access camera. Check browser permissions.', 'error');
+        }
+      }
+
+      function stopCameraStream() {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((t) => t.stop());
+          state.cameraStream = null;
+        }
+        els.cameraVideoFeed.srcObject = null;
+      }
+
+      function captureCameraSnapshot() {
+        const video = els.cameraVideoFeed;
+        if (!video.videoWidth || !video.videoHeight) return;
+        const canvas = els.cameraCaptureCanvas;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        stopCameraStream();
+        closeModal('cameraModal');
+        attachCompressedDataUrl(dataUrl, `camera_${Date.now()}.jpg`);
+        showToast('Snapshot attached!', 'success');
+      }
+
+      function toggleVoiceDictation() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          showToast('Speech recognition is not supported in this browser.', 'error');
+          return;
+        }
+        if (!state.recognition) {
+          const rec = new SpeechRecognition();
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.lang = 'en-US';
+          let baseText = '';
+
+          rec.onstart = () => {
+            state.isRecording = true;
+            baseText = els.promptTextarea.value;
+            els.voiceInputBtn.classList.add('voice-recording');
+            showToast('Listening...');
+          };
+          rec.onresult = (ev) => {
+            let spoken = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              spoken += ev.results[i][0].transcript;
+            }
+            const sep = baseText && !baseText.endsWith(' ') ? ' ' : '';
+            els.promptTextarea.value = baseText + sep + spoken;
+            autoResizeTextarea();
+          };
+          rec.onerror = () => {
+            state.isRecording = false;
+            els.voiceInputBtn.classList.remove('voice-recording');
+          };
+          rec.onend = () => {
+            state.isRecording = false;
+            els.voiceInputBtn.classList.remove('voice-recording');
+          };
+          state.recognition = rec;
+        }
+
+        if (state.isRecording) state.recognition.stop();
+        else state.recognition.start();
+      }
+
+      function exportAccountBackupJson() {
+        const profile = getActiveProfile();
+        if (!profile) return;
+        const payload = {
+          app: 'AURA',
+          exportedAt: new Date().toISOString(),
+          profile,
+          workspace: state.profileData,
+        };
+        triggerFileDownload(
+          JSON.stringify(payload, null, 2),
+          `aura_backup_${profile.name.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}.json`,
+          'application/json'
+        );
+        showToast('Account backup exported as JSON', 'success');
+      }
+
+      function importAccountBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || !parsed.profile || !parsed.workspace) {
+              throw new Error('Invalid AURA backup file format.');
+            }
+            const p = parsed.profile;
+            const existingIdx = state.profiles.findIndex((x) => x.id === p.id);
+            if (existingIdx >= 0) state.profiles[existingIdx] = p;
+            else state.profiles.unshift(p);
+
+            saveProfilesRegistry();
+            localStorage.setItem(getProfileStorageKey(p.id), JSON.stringify(parsed.workspace));
+            activateProfile(p.id);
+            showToast(`Restored workspace for ${p.name}`, 'success');
+          } catch (err) {
+            showToast(err.message || 'Failed to import JSON backup', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function triggerFileDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // =========================================================================
+      // 14. MODALS, SIDEBAR & EVENT BINDINGS
+      // =========================================================================
+      function openModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function closeAllDropdowns() {
+        els.modelDropdownMenu.classList.add('hidden');
+        els.modelDropdownChevron.classList.remove('rotate-180');
+        els.profileDropdownMenu.classList.add('hidden');
+      }
+
+      function openMobileSidebar() {
+        els.sidebar.classList.remove('-translate-x-full');
+        els.sidebarBackdrop.classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        els.sidebar.classList.add('-translate-x-full');
+        els.sidebarBackdrop.classList.add('hidden');
+      }
+
+      function toggleSidebar() {
+        if (window.innerWidth >= 1024) {
+          state.desktopSidebarCollapsed = !state.desktopSidebarCollapsed;
+          els.sidebar.classList.toggle('lg:hidden', state.desktopSidebarCollapsed);
+        } else {
+          const closed = els.sidebar.classList.contains('-translate-x-full');
+          if (closed) openMobileSidebar();
+          else closeMobileSidebar();
+        }
+      }
+
+      function autoResizeTextarea() {
+        els.promptTextarea.style.height = 'auto';
+        els.promptTextarea.style.height = Math.min(els.promptTextarea.scrollHeight, 160) + 'px';
+      }
+
+      function refreshFullUI() {
+        renderUserProfileHeader();
+        updateApiStatusUI();
+        renderModelSelector();
+        updatePersonaBadgeUI();
+        renderSidebarChats();
+        renderActiveChatView();
+
+        const chat = getActiveChat();
+        if (chat && chat.generatedHtml) {
+          openAuraCodeCanvas(chat.generatedHtml, chat.title);
+        } else {
+          closeAuraCodeCanvas();
+        }
+      }
+
+      function bindAllEvents() {
+        // Auth Gate Events
+        els.savedProfilesList.addEventListener('click', (e) => {
+          const btn = e.target.closest('.saved-profile-btn');
+          if (btn) activateProfile(btn.dataset.profileId);
+        });
+
+        els.createProfileForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          createOrSignInProfile(
+            els.authNameInput.value,
+            els.authEmailInput.value,
+            els.authAvatarInput.value,
+            false
+          );
+        });
+
+        els.continueGuestBtn.addEventListener('click', () => {
+          createOrSignInProfile('Guest', 'guest@aura.local', '', true);
+        });
+
+        els.authImportBackupBtn.addEventListener('click', () => els.importJsonFileInput.click());
+        els.importJsonFileInput.addEventListener('change', (e) => {
+          if (e.target.files?.[0]) {
+            importAccountBackupJson(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        // Sidebar Toggles & Navigation
+        els.toggleSidebarBtn.addEventListener('click', toggleSidebar);
+        els.closeSidebarMobileBtn.addEventListener('click', closeMobileSidebar);
+        els.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+        els.newChatBtn.addEventListener('click', startFreshChat);
+
+        // AURA CODE Mode Toggle
+        els.auraCodeModeBtn.addEventListener('click', () => {
+          const next = !state.auraCodeMode;
+          setAuraCodeMode(next);
+          if (next && !state.canvasOpen) {
+            const chat = getActiveChat();
+            openAuraCodeCanvas(chat?.generatedHtml || getDefaultStarterAppHtml(), chat?.title || 'AURA CODE Studio');
+          }
+          closeMobileSidebar();
+        });
+
+        els.disableCodeModeBannerBtn.addEventListener('click', () => setAuraCodeMode(false));
+
+        // Sidebar Search & Chat Actions
+        els.chatSearchInput.addEventListener('input', renderSidebarChats);
+        els.recentChatsList.addEventListener('click', (e) => {
+          const pinBtn = e.target.closest('.pin-chat-btn');
+          if (pinBtn) { e.stopPropagation(); togglePinChat(pinBtn.dataset.id); return; }
+
+          const renameBtn = e.target.closest('.rename-chat-btn');
+          if (renameBtn) {
+            e.stopPropagation();
+            const chat = state.profileData.chats.find((c) => c.id === renameBtn.dataset.id);
+            if (chat) {
+              state.renamingChatId = chat.id;
+              els.renameChatInput.value = chat.title;
+              openModal('renameModal');
+              setTimeout(() => els.renameChatInput.focus(), 50);
+            }
+            return;
+          }
+
+          const exportBtn = e.target.closest('.export-chat-btn');
+          if (exportBtn) { e.stopPropagation(); exportChatAsMarkdown(exportBtn.dataset.id); return; }
+
+          const delBtn = e.target.closest('.delete-chat-btn');
+          if (delBtn) { e.stopPropagation(); deleteChat(delBtn.dataset.id); return; }
+
+          const row = e.target.closest('[data-chat-id]');
+          if (row) switchChat(row.dataset.chatId);
+        });
+
+        // Model Selector Dropdown
+        els.modelDropdownBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const opening = els.modelDropdownMenu.classList.contains('hidden');
+          closeAllDropdowns();
+          if (opening) {
+            els.modelDropdownMenu.classList.remove('hidden');
+            els.modelDropdownChevron.classList.add('rotate-180');
+          }
+        });
+
+        els.modelCategoriesContainer.addEventListener('click', (e) => {
+          const btn = e.target.closest('.model-select-btn');
+          if (!btn) return;
+          state.profileData.selectedModel = btn.dataset.modelId;
+          saveProfileWorkspace();
+          renderModelSelector();
+          closeAllDropdowns();
+          showToast(`Model: ${findModelMeta(btn.dataset.modelId).name}`);
+        });
+
+        els.applyCustomModelBtn.addEventListener('click', () => {
+          const customId = els.customModelInput.value.trim();
+          if (!customId) return;
+          state.profileData.selectedModel = customId;
+          saveProfileWorkspace();
+          renderModelSelector();
+          closeAllDropdowns();
+          showToast(`Custom model active: ${customId}`, 'success');
+        });
+
+        // Profile Dropdown
+        els.profileMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const opening = els.profileDropdownMenu.classList.contains('hidden');
+          closeAllDropdowns();
+          if (opening) els.profileDropdownMenu.classList.remove('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!els.modelSelectorContainer.contains(e.target) && !els.profileMenuContainer.contains(e.target)) {
+            closeAllDropdowns();
+          }
+        });
+
+        // Profile Menu Actions
+        document.getElementById('menuEditProfileBtn').addEventListener('click', () => {
+          closeAllDropdowns();
+          const p = getActiveProfile();
+          if (!p) return;
+          els.editProfileNameInput.value = p.name;
+          els.editProfileEmailInput.value = p.email;
+          els.editProfileAvatarInput.value = p.avatarUrl || '';
+          openModal('editProfileModal');
+        });
+
+        els.saveEditProfileBtn.addEventListener('click', () => {
+          const p = getActiveProfile();
+          if (!p) return;
+          p.name = els.editProfileNameInput.value.trim() || p.name;
+          p.email = els.editProfileEmailInput.value.trim() || p.email;
+          p.avatarUrl = els.editProfileAvatarInput.value.trim();
+          saveProfilesRegistry();
+          renderUserProfileHeader();
+          closeModal('editProfileModal');
+          showToast('Profile updated', 'success');
+        });
+
+        document.getElementById('menuApiVaultBtn').addEventListener('click', () => {
+          closeAllDropdowns();
+          els.apiKeyInput.value = state.profileData.apiKey || '';
+          openModal('apiKeyModal');
+        });
+
+        document.getElementById('menuExportBackupBtn').addEventListener('click', () => {
+          closeAllDropdowns();
+          exportAccountBackupJson();
+        });
+
+        document.getElementById('menuImportBackupBtn').addEventListener('click', () => {
+          closeAllDropdowns();
+          els.importJsonFileInput.click();
+        });
+
+        document.getElementById('menuSwitchAccountBtn').addEventListener('click', signOutToGate);
+
+        // API Key Vault Triggers
+        els.sidebarApiVaultBtn.addEventListener('click', () => {
+          els.apiKeyInput.value = state.profileData.apiKey || '';
+          openModal('apiKeyModal');
+        });
+        els.headerApiBadge.addEventListener('click', () => {
+          els.apiKeyInput.value = state.profileData.apiKey || '';
+          openModal('apiKeyModal');
+        });
+
+        els.toggleKeyVisibilityBtn.addEventListener('click', () => {
+          const isPass = els.apiKeyInput.type === 'password';
+          els.apiKeyInput.type = isPass ? 'text' : 'password';
+          els.eyeIcon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+          lucide.createIcons({ nodes: [els.toggleKeyVisibilityBtn] });
+        });
+
+        els.saveApiKeyBtn.addEventListener('click', () => {
+          const key = els.apiKeyInput.value.trim();
+          if (!key) {
+            showToast('Please enter a valid Gemini API key.', 'error');
+            return;
+          }
+          state.profileData.apiKey = key;
+          saveProfileWorkspace();
+          updateApiStatusUI();
+          closeModal('apiKeyModal');
+          showToast('API Key saved to Vault', 'success');
+        });
+
+        els.clearApiKeyBtn.addEventListener('click', () => {
+          state.profileData.apiKey = '';
+          els.apiKeyInput.value = '';
+          saveProfileWorkspace();
+          updateApiStatusUI();
+          showToast('API Key removed');
+        });
+
+        // Custom Persona Modal
+        els.sidebarPersonaBtn.addEventListener('click', () => {
+          els.systemInstructionTextarea.value = state.profileData.systemInstruction || '';
+          openModal('personaModal');
+        });
+
+        document.querySelectorAll('.persona-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            els.systemInstructionTextarea.value = btn.dataset.instruction || '';
+          });
+        });
+
+        els.savePersonaBtn.addEventListener('click', () => {
+          state.profileData.systemInstruction = els.systemInstructionTextarea.value.trim();
+          saveProfileWorkspace();
+          updatePersonaBadgeUI();
+          closeModal('personaModal');
+          showToast('Custom persona saved', 'success');
+        });
+
+        // PWA Install Modal
+        els.sidebarInstallPwaBtn.addEventListener('click', () => {
+          if (state.deferredInstallPrompt) {
+            els.nativeInstallPromptBox.classList.remove('hidden');
+          }
+          openModal('installPwaModal');
+        });
+
+        els.triggerNativeInstallBtn.addEventListener('click', async () => {
+          if (!state.deferredInstallPrompt) return;
+          state.deferredInstallPrompt.prompt();
+          const choice = await state.deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            showToast('AURA installed on your device!', 'success');
+          }
+          state.deferredInstallPrompt = null;
+          els.nativeInstallPromptBox.classList.add('hidden');
+          closeModal('installPwaModal');
+        });
+
+        // Rename Modal Confirm
+        els.confirmRenameBtn.addEventListener('click', () => {
+          const title = els.renameChatInput.value.trim();
+          if (title && state.renamingChatId) {
+            const chat = state.profileData.chats.find((c) => c.id === state.renamingChatId);
+            if (chat) {
+              chat.title = title;
+              saveProfileWorkspace();
+              renderSidebarChats();
+            }
+          }
+          closeModal('renameModal');
+        });
+
+        // Camera Modal Controls
+        els.openCameraBtn.addEventListener('click', startCameraStream);
+        els.closeCameraModalBtn.addEventListener('click', () => {
+          stopCameraStream();
+          closeModal('cameraModal');
+        });
+        els.switchCameraFacingBtn.addEventListener('click', () => {
+          state.cameraFacingMode = state.cameraFacingMode === 'environment' ? 'user' : 'environment';
+          startCameraStream();
+        });
+        els.capturePhotoBtn.addEventListener('click', captureCameraSnapshot);
+
+        // Generic Close Modal Buttons
+        document.querySelectorAll('.close-modal-btn').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.target));
+        });
+
+        // Empty State Prompt Cards
+        document.querySelectorAll('.suggestion-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            if (card.dataset.codeMode === 'true') {
+              setAuraCodeMode(true);
+            }
+            sendMessage(card.dataset.prompt);
+          });
+        });
+
+        // Composer Events
+        els.promptTextarea.addEventListener('input', autoResizeTextarea);
+        els.promptTextarea.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+        els.sendOrStopBtn.addEventListener('click', () => sendMessage());
+
+        els.attachImageBtn.addEventListener('click', () => els.imageFileInput.click());
+        els.imageFileInput.addEventListener('change', (e) => {
+          if (e.target.files?.[0]) handleImageUpload(e.target.files[0]);
+        });
+        els.removeAttachmentBtn.addEventListener('click', clearPendingAttachment);
+
+        els.promptTextarea.addEventListener('paste', (e) => {
+          const items = e.clipboardData?.items;
+          if (!items) return;
+          for (const item of items) {
+            if (item.type.startsWith('image/')) {
+              const file = item.getAsFile();
+              if (file) { handleImageUpload(file); break; }
+            }
+          }
+        });
+
+        els.voiceInputBtn.addEventListener('click', toggleVoiceDictation);
+
+        // Chat Stream Delegated Actions
+        els.messagesStream.addEventListener('click', (e) => {
+          const openCanvasBtn = e.target.closest('.open-in-canvas-btn');
+          if (openCanvasBtn) {
+            const code = decodeURIComponent(openCanvasBtn.dataset.code || '');
+            openAuraCodeCanvas(code, getActiveChat()?.title || 'AURA CODE App');
+            return;
+          }
+
+          const copyCodeBtn = e.target.closest('.copy-code-btn');
+          if (copyCodeBtn) {
+            const code = decodeURIComponent(copyCodeBtn.dataset.code || '');
+            if (copyToClipboard(code)) {
+              const span = copyCodeBtn.querySelector('span');
+              span.textContent = 'Copied!';
+              setTimeout(() => (span.textContent = 'Copy code'), 1600);
+            }
+            return;
+          }
+
+          const copyMsgBtn = e.target.closest('.copy-msg-btn');
+          if (copyMsgBtn) {
+            const idx = Number(copyMsgBtn.dataset.index);
+            const chat = getActiveChat();
+            if (chat?.messages[idx] && copyToClipboard(chat.messages[idx].text || '')) {
+              showToast('Copied to clipboard', 'success');
+            }
+            return;
+          }
+
+          const regenBtn = e.target.closest('.regenerate-btn');
+          if (regenBtn) {
+            regenerateAt(Number(regenBtn.dataset.index));
+            return;
+          }
+
+          const editBtn = e.target.closest('.edit-prompt-btn');
+          if (editBtn) {
+            editPromptAt(Number(editBtn.dataset.index));
+          }
+        });
+
+        // AURA CODE Canvas Controls
+        els.tabLivePreviewBtn.addEventListener('click', () => setCanvasTab('preview'));
+        els.tabSourceCodeBtn.addEventListener('click', () => setCanvasTab('code'));
+        els.viewportDesktopBtn.addEventListener('click', () => setCanvasViewport('desktop'));
+        els.viewportMobileBtn.addEventListener('click', () => setCanvasViewport('mobile'));
+        els.refreshCanvasBtn.addEventListener('click', () => {
+          updateCanvasContent();
+          showToast('Preview refreshed');
+        });
+        els.copyCanvasSourceBtn.addEventListener('click', () => {
+          if (copyToClipboard(state.canvasHtml)) {
+            showToast('HTML source copied', 'success');
+          }
+        });
+        els.downloadHtmlAppBtn.addEventListener('click', () => {
+          const title = (els.canvasAppTitle.textContent || 'aura_app').replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+          triggerFileDownload(state.canvasHtml, `${title}.html`, 'text/html;charset=utf-8');
+          showToast('Downloaded standalone HTML app', 'success');
+        });
+        els.closeCanvasPaneBtn.addEventListener('click', closeAuraCodeCanvas);
+      }
+
+      // Capture native PWA install event
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+      });
+
+      // Bootstrap
+      window.addEventListener('DOMContentLoaded', () => {
+        setupProgressiveWebApp();
+        configureMarkdown();
+        loadAllProfiles();
+        bindAllEvents();
+        lucide.createIcons();
+
+        if (state.activeProfileId && getActiveProfile()) {
+          loadProfileWorkspace(state.activeProfileId);
+          refreshFullUI();
+        } else {
+          showAuthGate();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
